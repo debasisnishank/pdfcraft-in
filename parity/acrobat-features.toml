@@ -6086,9 +6086,9 @@ tier = "P1"
 milestone = "M9"
 status = "partial"
 commands = []
-tools = []
-evidence = ["crates/sign/tests/pdf.rs::embedding_ltv_evidence_adds_a_dss_and_keeps_signatures_valid", "crates/sign/tests/pdf.rs::an_embedded_verified_revocation_invalidates_the_signature"]
-notes = "dss::embed merges caller-supplied evidence into the catalog /DSS with /VRI entries per signature, deduplicating blobs, as a permitted incremental change; revocation.rs verifies the embedded CRLs and OCSP responses (signature, responder identity, CertID, window) and a verified revocation invalidates the signature. Missing: fetching evidence, automation tool."
+tools = ["sign_check_revocation"]
+evidence = ["crates/sign/tests/pdf.rs::embedding_ltv_evidence_adds_a_dss_and_keeps_signatures_valid", "crates/sign/tests/pdf.rs::an_embedded_verified_revocation_invalidates_the_signature", "crates/automation/src/online_tests.rs::a_good_answer_is_reported_in_the_details"]
+notes = "dss::embed merges caller-supplied evidence into the catalog /DSS with /VRI entries per signature, deduplicating blobs, as a permitted incremental change; revocation.rs verifies the embedded CRLs and OCSP responses (signature, responder identity, CertID, window) and a verified revocation invalidates the signature. sign_check_revocation save_evidence embeds the verified answers of an opt-in online check, as its own step. Missing: offline validation treats evidence produced after signing as not covering the signing time (no 'still good now' rule), a UI action, re-timestamping automation."
 
 [[feature]]
 id = "sign.pades-blta"
@@ -6110,9 +6110,9 @@ tier = "P1"
 milestone = "M9"
 status = "partial"
 commands = []
-tools = []
-evidence = ["crates/sign/tests/crypto.rs::crls_verify_and_report_revocation", "crates/sign/tests/crypto.rs::ocsp_responses_verify_and_match_the_certificate", "crates/sign/tests/pdf.rs::an_embedded_verified_revocation_invalidates_the_signature", "crates/sign/src/eaadhaar_tests.rs::an_eaadhaar_shaped_signature_is_valid_only_under_the_cca_india_set"]
-notes = "RFC 5280 CRLs and RFC 6960 OCSP responses are parsed and verified (issuer/responder signature, delegated responder's OCSP-signing EKU, CertID hash match, validity window) and checked against the DSS during validation. Without evidence in the document, a signature that is intact, chains to a trusted root and was made while the signer's certificate was valid is Valid, as in Acrobat offline, and its details say that revocation was not checked. Missing: network fetching of fresh evidence and the OS trust store."
+tools = ["sign_check_revocation"]
+evidence = ["crates/sign/tests/crypto.rs::crls_verify_and_report_revocation", "crates/sign/tests/crypto.rs::ocsp_responses_verify_and_match_the_certificate", "crates/sign/tests/pdf.rs::an_embedded_verified_revocation_invalidates_the_signature", "crates/sign/src/eaadhaar_tests.rs::an_eaadhaar_shaped_signature_is_valid_only_under_the_cca_india_set", "crates/sign/tests/online.rs::a_good_ocsp_answer_is_reported_and_kept_as_evidence", "crates/sign/tests/online.rs::an_untrusted_responder_is_unknown_never_good", "crates/automation/src/online_tests.rs::a_revoked_answer_makes_the_signature_invalid", "crates/automation/src/online_tests.rs::hostile_certificate_urls_are_refused_before_connecting", "crates/automation/src/online_tests.rs::by_default_nothing_goes_online"]
+notes = "RFC 5280 CRLs and RFC 6960 OCSP responses are parsed and verified (issuer/responder signature, delegated responder's OCSP-signing EKU and issuer signature, CertID hash match, validity window) and checked against the DSS during validation. Without evidence in the document, a signature that is intact, chains to a trusted root and was made while the signer's certificate was valid is Valid, as in Acrobat offline, and its details say that revocation was not checked. Opt-in online checking (sign_check_revocation, only with pdfcraft-cli --allow-online-revocation): OCSP with a nonce, then CRLs, from the certificates' AIA/CRLDP URLs, through a transport that refuses non-public addresses after resolution, follows no redirects and caps requests, size and time; only verified answers count, a verified revocation invalidates. Checked once by hand against the real CCA India and (n)Code responders (good, nonce echoed). Missing: a UI action and Preferences switch, the owner's decision on network access (#63), https CRLs whose servers don't chain to the system roots (rustls does no AIA chasing), the OS trust store."
 
 [[feature]]
 id = "sign.validate-all"

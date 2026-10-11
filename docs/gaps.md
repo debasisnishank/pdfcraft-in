@@ -1,6 +1,6 @@
 # Where PdfCraft falls short of Acrobat Pro
 
-> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-10-10 · **Change:** minor (signatures: the EU Trusted Lists load as an opt-in trust list, gap 10 narrowed; earlier: alpha markers removed after the gate was re-judged: no gap blocks alpha) · **Target:** Adobe Acrobat Pro (Acrobat DC, continuous track 26.002.21931, macOS)
+> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-10-11 · **Change:** minor (signatures: opt-in online revocation through the automation tool, gap 10 narrowed; earlier: the EU Trusted Lists load as an opt-in trust list, gap 10 narrowed; earlier: alpha markers removed after the gate was re-judged: no gap blocks alpha) · **Target:** Adobe Acrobat Pro (Acrobat DC, continuous track 26.002.21931, macOS)
 
 Every known shortfall, one entry each, ranked by what it costs users. This is the work list: agents
 choose from the top unless the owner says otherwise, and prefer these over new P2/P3 checklist
@@ -171,7 +171,7 @@ update the numbers.
 ### 10. Signatures: no PKCS #11, timestamp servers or online revocation
 
 - **Missing:** PKCS #11 tokens and smart cards on macOS and Linux; timestamp-server preferences;
-  fetching OCSP/CRL online for LTV; FieldMDP and locking fields on signing; the OS trust store; a UI
+  online OCSP/CRL in the app (the engine and an opt-in `sign_check_revocation` tool have it); FieldMDP and locking fields on signing; the OS trust store; a UI
   for the EU Trusted Lists (they load as an opt-in file through `sign_trust`, off by default);
   signature graphics and saved appearances; compare signed version; signing in the browser.
 - **Evidence:** `sign.pkcs11`, `sign.timestamp-servers`, `sign.field-mdp` and

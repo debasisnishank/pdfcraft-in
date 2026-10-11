@@ -46,7 +46,18 @@ for s in signatures(&doc, &bytes, &trust) {                                // li
   CertID hash matching, validity windows); validation checks embedded evidence against the
   signer's chain and a verified revocation invalidates the signature.
 
-Not yet: revocation fetching (AIA/CRLDP extraction and a fetcher), timestamp-server
+- **Online revocation (opt-in):** `online` checks a signature's chain against the OCSP
+  responders and CRL distribution points its certificates name: OCSP first (a request this crate
+  builds, `revocation::build_ocsp_request`, with a nonce), CRLs as the fallback, two URLs of each
+  per certificate and 8 requests per check. The transport is the caller's `RevocationFetcher`; this
+  crate never opens a socket (the shipped one, with URL and address vetting, is in
+  `pdfcraft-automation`). Only answers that parse and verify with the offline checks above count
+  (plus a matching nonce when echoed, and freshness without one); anything else is unknown, never
+  good, and is not kept. "Good" counts only for a chain that reaches a trust anchor; a verified
+  revocation makes the signature invalid. `online::apply` replaces the "Revocation was not checked"
+  line with "Revocation checked online at <time>: good / revoked / unknown (why)".
+
+Not yet: timestamp-server
 configuration, FieldMDP locks, certificate security, direct PKCS #11 access to tokens.
 macOS Keychain and Windows Current User Personal (My) store identities sign through
 `ExternalKey` without exporting private keys. Windows CNG supports RSA PKCS #1 v1.5 and
@@ -108,7 +119,7 @@ needs a prompt to open is listed and asks at signing (issue #179).
   cca-india-roots`), and trust lists loaded from a file at run time (`TrustStore::lists`; `cargo xtask trust-lists`
   writes the EU Trusted Lists' qualified CAs to `dist/trust/`, fetched over HTTPS only; nothing of
   the kind is embedded). The details name the set that vouched.
-- **Revocation offline.** PdfCraft does not go online. A signature that is intact, chains to a
+- **Revocation offline.** PdfCraft does not go online unless asked to (`online`, above). A signature that is intact, chains to a
   trusted root and was made while the signer's certificate was valid is valid even when the document
   carries no revocation evidence (as in Acrobat offline, and as e-Aadhaar files are); its details
   say that revocation was not checked. Evidence in the `/DSS` is checked, and a verified revocation

@@ -260,7 +260,7 @@ Press <kbd>⌘K</kbd> to search every tool and command, or browse the **All tool
 ## Runs everywhere, stays yours
 
 - **Native on macOS, Windows, Linux and FreeBSD**, and **in the browser** through WebAssembly, from the same Rust codebase. Windows builds come for x64, x86 and ARM64 (Windows on ARM, no emulation); every ARM64 change is tested on ARM64 hardware in CI.
-- **Private by design.** Documents never leave your machine. There's no account, no telemetry and no cloud processing.
+- **Private by design.** Documents never leave your machine. There's no account, no telemetry and no cloud processing. Opening, validating and saving a document make no network request. The one exception is a revocation check you ask for yourself (see [Checking revocation online](#checking-revocation-online-opt-in)); it is off unless you allow it, and it sends certificate identifiers, never document content.
 - **Engine first.** Parsing, rendering and editing live in reusable library crates. The interface is one swappable layer on top.
 - **Scriptable.** The `pdfcraft-cli` tool (see [Built for agents, too](#built-for-agents-too)) covers inspecting, rendering, extracting text, editing, combining, extracting pages and splitting. Robustness sweeps run on the same engine as the app.
 
@@ -298,6 +298,34 @@ Every engine feature is reachable without the GUI, through one table of JSON-Sch
   `--root` confines every file the agent can read or write to one directory. Builds that should not include the server at all can use `cargo build -p pdfcraft-cli --no-default-features`.
 
 - **The Rust API** (`pdfcraft_automation::Automation::call`), for embedding.
+
+### Checking revocation online (opt-in)
+
+Offline, PdfCraft can't tell whether a signer's certificate was revoked after it was issued; it
+says so in the signature's details ("Revocation was not checked"). The `sign_check_revocation`
+tool asks the certificate authorities named in the signer's certificates instead, but only when you
+allow it: start `pdfcraft-cli run` or `pdfcraft-cli mcp` with `--allow-online-revocation`. Without
+that switch no tool makes a network request. `plan_only: true` lists the hosts a check would
+contact without contacting them, so an agent can ask you first; the tool is marked
+`openWorldHint` for MCP clients.
+
+What leaves your machine, and to whom:
+
+- **To the OCSP responder** named in a certificate (usually plain http): the hash of the issuer's
+  name, the hash of the issuer's public key and the certificate's serial number, plus a random
+  nonce. That tells the responder which certificate you are checking.
+- **To a CRL distribution point**, if OCSP gives no usable answer: a request to download the
+  CA's whole revocation list. Nothing about the certificate is sent.
+- **Your IP address**, to every server contacted, as with any connection.
+- **Never** the document, its text, its file name, or anything else from it.
+
+Because these URLs come from inside the document, they are treated as hostile: only http and https
+to public internet addresses (checked after the name is resolved, then connected to directly), no
+redirects, at most 16 requests and 2 MiB per answer, and short timeouts. Only answers that verify
+(signed by the certificate's issuer or its delegated responder) count; anything else leaves the
+result "unknown", never "good". A verified revocation makes the signature invalid. The results stay
+in memory; `save_evidence` writes the verified answers into the file (`/DSS`) as a separate step.
+The browser build has no online checks.
 
 Edits stay in memory, undoable, until `doc_save`. Saving to the same file appends an incremental update, so the original bytes are preserved, and the write is atomic. Unsaved changes are never discarded silently.
 

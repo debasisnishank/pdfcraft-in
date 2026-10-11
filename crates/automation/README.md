@@ -11,7 +11,7 @@ Agent control for PdfCraft: a headless tool table over the engine, and an opt-in
 let mut a = Automation::new().with_root("/work")?;      // optional: confine all paths
 let doc = a.call("doc_open", &json!({ "path": "in.pdf" }))?;   // Vec<Content>
 a.write_output("page1.png", &png)?;                      // save a result yourself, under the same root rules
-tools() -> Vec<ToolDef>                                  // name, title, description, input_schema, read_only, destructive, command
+tools() -> Vec<ToolDef>                                  // name, title, description, input_schema, read_only, destructive, command, open_world
 mcp::McpServer::new(a).serve(stdin, stdout)?             // newline-delimited JSON-RPC 2.0
 ```
 
@@ -51,6 +51,19 @@ or fill colour. Names, rectangles and rotations require the single-field form. R
 `pdfcraft-cli mcp --compact` (or `McpServer::with_compact(true)`) keeps `tools/list` short for agents with small context budgets. It lists only the core tools (`mcp::COMPACT_CORE_TOOLS`: open, info, save, close, render, text extract and find, combine, split, undo) plus the common command/inspection/preview tools and two meta tools: `tool_search` (optional `query` and `category`, the name prefix; or `name` for one tool's full `input_schema`) and `tool_call` (`name` and `arguments`, run through the same `Automation::call`). `tools/call` by name keeps working for every tool, and the server instructions mention the meta tools. Without the flag nothing changes.
 
 Implemented: `initialize` (protocol 2025-06-18, 2025-03-26, 2024-11-05), `ping`, `tools/list` (with `readOnlyHint`/`destructiveHint` annotations), `tools/call` (JSON results also returned as `structuredContent`; images as `image/png`), and `resources/list`, `resources/templates/list` and `resources/read`. The resources expose the open documents read-only: `pdfcraft://doc/{doc}/info` (JSON), `…/text`, `…/page/{page}/text` and `…/page/{page}/image{?dpi}` (PNG, 1–600 dpi). Tool failures come back as `isError: true` results, so the agent can read and recover from them.
+
+## Online revocation checks
+
+`sign_check_revocation` is the only tool that contacts other machines, and only when the session
+was created with `Automation::allow_online_revocation()` (`pdfcraft-cli run|mcp
+--allow-online-revocation`); otherwise it refuses and nothing goes online. `plan_only` lists the
+URLs and hosts without contacting them. Its `ToolDef::open_world` is true, and MCP reports
+`openWorldHint` from it. The transport (`src/net.rs`, Cargo feature `online-revocation`, on by
+default, never built for wasm32) parses URLs with the `url` crate (http/https only, no userinfo,
+exact host compare, `localhost` refused), refuses every non-public address after resolving and
+connects to the vetted address, follows no redirects, and caps requests (16), answer size (2 MiB)
+and time (5 s connect, 15 s per exchange). Loopback is reachable only through a policy field that
+exists in this crate's unit tests, which run OCSP/CRL responders on 127.0.0.1.
 
 ## Adding a tool
 
