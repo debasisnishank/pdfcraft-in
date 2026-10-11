@@ -237,7 +237,7 @@ fn ocsp(issuer: &pkcs12::DigitalId, status: RevocationStatus, this: Time, next: 
     let sig = issuer.key.sign(DigestAlg::Sha256, &tbs).unwrap();
     let basic = der::seq(&[&tbs, &alg, &der::bit_string(&sig)]);
     let basic_type = der::oid("1.3.6.1.5.5.7.48.1.1");
-    der::seq(&[&der::int(0), &der::explicit(0, &der::seq(&[&basic_type, &der::octets(&basic)]))])
+    der::seq(&[&der::tlv(0x0A, &[0]), &der::explicit(0, &der::seq(&[&basic_type, &der::octets(&basic)]))])
 }
 
 fn mid_june() -> Time {
@@ -596,4 +596,17 @@ fn verifies_ecdsa_on_p521_and_the_brainpool_curves() {
         // P-521 etc.): that is a different digest, so it must not verify this signature.
         assert!(!key.verify(Scheme::Ecdsa, alg, &digest[..digest.len() / 2], &sig).unwrap(), "{name}: short digest");
     }
+}
+
+#[test]
+fn the_ocsp_response_status_is_read_as_an_enumerated() {
+    // RFC 6960 §4.2.1: OCSPResponseStatus ::= ENUMERATED. Real responders (checked against
+    // India's CCA and (n)Code responders) send 0x0A; an earlier reader wanted an INTEGER and
+    // turned every real response away.
+    let try_later = der::seq(&[&der::tlv(0x0A, &[3])]);
+    let e = OcspResponse::parse(&try_later).err().unwrap().to_string();
+    assert!(e.contains("status 3"), "{e}");
+    let ok_without_bytes = der::seq(&[&der::tlv(0x0A, &[0])]);
+    assert!(OcspResponse::parse(&ok_without_bytes).err().unwrap().to_string().contains("no responseBytes"));
+    assert!(OcspResponse::parse(&der::seq(&[&der::tlv(0x0A, &[0, 0])])).is_err());
 }

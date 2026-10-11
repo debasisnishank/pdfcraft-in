@@ -168,7 +168,7 @@ fn ocsp_response(ca: &Party, cert: &Certificate, revoked: bool, nonce: Option<Ve
     let alg = ca.key.signature_algorithm(DigestAlg::Sha256);
     let sig = ca.key.sign(DigestAlg::Sha256, &tbs).unwrap();
     let basic = der::seq(&[&tbs, &alg, &der::bit_string(&sig)]);
-    der::seq(&[&der::int(0), &der::explicit(0, &der::seq(&[&der::oid("1.3.6.1.5.5.7.48.1.1"), &der::octets(&basic)]))])
+    der::seq(&[&der::tlv(0x0A, &[0]), &der::explicit(0, &der::seq(&[&der::oid("1.3.6.1.5.5.7.48.1.1"), &der::octets(&basic)]))])
 }
 
 /// A CRL from `ca`, revoking `revoked` if given.

@@ -174,7 +174,7 @@ fn ocsp_response(cert: &Certificate, issuer: &Certificate, s: &OcspSpec<'_>) -> 
     } else {
         der::seq(&[&tbs, &alg, &der::bit_string(&sig)])
     };
-    der::seq(&[&der::int(0), &der::explicit(0, &der::seq(&[&der::oid("1.3.6.1.5.5.7.48.1.1"), &der::octets(&basic)]))])
+    der::seq(&[&der::tlv(0x0A, &[0]), &der::explicit(0, &der::seq(&[&der::oid("1.3.6.1.5.5.7.48.1.1"), &der::octets(&basic)]))])
 }
 
 fn crl(issuer: &Party, revoked: Option<&Certificate>, this: Time, next: Time) -> Vec<u8> {

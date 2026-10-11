@@ -10,6 +10,9 @@ use crate::{SignError, Time};
 /// A DER size cap: real CRLs and OCSP responses are far smaller.
 const MAX_EVIDENCE: usize = 2 * 1024 * 1024;
 
+/// The universal ENUMERATED tag.
+const ENUMERATED: u8 = 0x0A;
+
 /// Certificates read from one OCSP response's `certs` (real responders send one or two).
 const MAX_RESPONDER_CERTS: usize = 8;
 
@@ -199,7 +202,14 @@ impl OcspResponse {
             return Err(bad("OCSP response is empty or exceeds the 2 MiB limit"));
         }
         let resp = Tlv::parse_all(bytes)?.expect(tag::SEQUENCE, "OCSPResponse")?.children()?;
-        let status = resp.first().ok_or_else(|| bad("missing responseStatus"))?.u64()?;
+        // OCSPResponseStatus is an ENUMERATED (RFC 6960 §4.2.1); an INTEGER is read too.
+        let status = match resp.first() {
+            Some(t) if t.tag == ENUMERATED || t.tag == tag::INTEGER => match t.value {
+                [s] => *s,
+                _ => return Err(bad("responseStatus")),
+            },
+            _ => return Err(bad("missing responseStatus")),
+        };
         if status != 0 {
             return Err(bad(format!("responder reported an error (status {status})")));
         }
