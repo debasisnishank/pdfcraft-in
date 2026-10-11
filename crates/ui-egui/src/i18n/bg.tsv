@@ -470,6 +470,7 @@
 	Rotation	Завъртане
 	Appear behind page	Под съдържанието на страницата
 	Appear on top of page	Над съдържанието на страницата
+	Offset from centre	Отместване от центъра
 	From colour	От цвят
 	Page Range Options	Опции за диапазон на страниците
 	Preview: page {p} of {n}	Преглед: страница {p} от {n}
@@ -534,6 +535,10 @@
 	The signature will be invisible.	Подписът ще бъде невидим.
 	Distinguished name	Отличително име
 	Labels	Етикети
+	Graphic	Графика
+	Signer's name	Име на подписващия
+	Fill & Sign signature	Подпис от „Попълни и подпиши“
+	Choose image…	Избор на изображение…
 	Permitted actions after certifying	Разрешени действия след сертифициране
 	No changes allowed	Не се разрешават промени
 	Annotations, form fill-in, and digital signatures	Анотации, попълване на формуляри и цифрови подписи
@@ -1089,8 +1094,14 @@
 	Open a PDF ({key})	Отвори PDF файл ({key})
 	Dark gray theme	Тъмносива тема
 	Light theme	Светла тема
+	Appearance mode	Режим на облика
+	Light	Светъл
+	Dark	Тъмен
+	Active	Активен
+	Dark theme	Тъмна тема
+	Appearance settings…	Настройки на облика…
 	Print ({key})	Печат ({key})
-	Save (M4)	Запиши (M4)
+	Save ({key})	Запиши ({key})
 	Document properties ({key})	Свойства на документа ({key})
 	Action Wizard…	Съветник за действия…
 	Add Bates numbering…	Добави номериране на Бейтс…
@@ -1527,6 +1538,8 @@
 	{file} is too large for a stamp (at most {n} MB)	{file} е твърде голям за печат (най-много {n} MB)
 	Sent to {printer}	Изпратено до {printer}
 	Sent to {printer}: {msg}	Изпратено до {printer}: {msg}
+	Looking for printers…	Търсене на принтери…
+	Sending to {printer}…	Изпращане до {printer}…
 	Choose a folder for the searchable files	Изберете папка за файловете с възможност за търсене
 	Files are combined from top to bottom. Leave Pages empty to take every page.	Файловете се обединяват отгоре надолу. Оставете „Страници“ празно, за да се вземат всички страници.
 	Unlock…	Отключи…
@@ -1544,16 +1557,16 @@
 	Opened, but its security settings don't allow combining. Enter the permissions password.	Файлът е отворен, но настройките му за защита не позволяват обединяване. Въведете паролата за разрешения.
 	Unlocked: the combined file won't be password-protected	Отключен: обединеният файл няма да бъде защитен с парола
 	Unlocked {n} of {m} files	Отключени са {n} от {m} файла
-	Drop PDFs or folders here, or choose them.	Пуснете тук PDF файлове или папки или ги изберете.
+	Drop PDFs, images, text files or folders here, or choose them.	Пуснете тук PDF файлове, изображения, текстови файлове или папки или ги изберете.
 	Add folder…	Добави папка…
 	Add folder and subfolders…	Добави папка и подпапки…
 	More ways to add files	Още начини за добавяне на файлове
-	Every PDF in the folder	Всички PDF файлове в папката
-	Every PDF in the folder and the folders inside it	Всички PDF файлове в папката и в папките в нея
+	Every PDF, image and text file in the folder	Всички PDF файлове, изображения и текстови файлове в папката
+	Every PDF, image and text file in the folder and the folders inside it	Всички PDF файлове, изображения и текстови файлове в папката и в папките в нея
 	Add folder	Добави папка
 	Add folder and subfolders	Добави папка и подпапки
-	No PDFs found in {folder}	Не са открити PDF файлове в {folder}
-	Added the first {n} PDFs in {folder}	Добавени са първите {n} PDF файла от {folder}
+	No PDFs, images or text files found in {folder}	Не са открити PDF файлове, изображения или текстови файлове в {folder}
+	Added the first {n} files in {folder}	Добавени са първите {n} файла от {folder}
 	Click to sort, drag to move the column. Drag its edge to resize it.	Щракнете за сортиране, плъзнете, за да преместите колоната. Плъзнете ръба на колоната, за да промените размера.
 	Reset columns	Нулирай колоните
 	Remove {n} files	Премахни {n} файла
@@ -1571,7 +1584,7 @@
 	{n} files need attention	{n} файла изискват внимание
 	{name} can't be combined: {why}	{name} не може да бъде обединен: {why}
 	Check the pages of {name}: {why}	Проверете страниците на {name}: {why}
-	Add the PDFs to combine	Добавете PDF файловете за обединяване
+	Add the files to combine	Добавете файловете за обединяване
 	File name	Име на файла
 	Warnings	Предупреждения
 	Drag to reorder	Плъзнете, за да пренаредите
@@ -1584,6 +1597,10 @@
 	Password-protected	Защитен с парола
 	Its security settings don't allow copying pages	Настройките му за защита не позволяват копиране на страници
 	Can't be read: {e}	Не може да бъде прочетен: {e}
+	Leave out files that can't be read?	Да се пропуснат ли файловете, които не могат да бъдат прочетени?
+	These files can't be read, so they won't be in the combined PDF:	Тези файлове не могат да бъдат прочетени, затова няма да бъдат в обединения PDF:
+	Combine the rest	Обедини останалите
+	and {n} more	и още {n}
 	Includes unsaved changes	Съдържа незаписани промени
 	Pages of {name} to combine, e.g. 1-3, 6	Страници от {name} за обединяване, напр. 1-3, 6
 	Remove {name}	Премахни {name}
@@ -1661,6 +1678,7 @@
 	This document isn't password-protected	Този документ не е защитен с парола
 	Only the document's owner can change its security (open it with the permissions password)	Само собственикът на документа може да промени защитата му (отворете го с паролата за разрешения)
 	The document's security settings don't allow this change	Настройките за защита на документа не позволяват тази промяна
+	The document's security settings don't allow copying text and images	Настройките за защита на документа не позволяват копиране на текст и изображения
 	Open a document first	Първо отворете документ
 	Security will be removed when you save	Защитата ще бъде премахната при записване
 	Click text or an image to edit it	Щракнете върху текст или изображение, за да го редактирате
@@ -2146,3 +2164,39 @@ key	Space	Интервал
 	Collapse all	Свий всички
 	Remove page	Премахни страницата
 	Remove {n} pages	Премахни {n} страници
+
+# Shared panel docking
+	Reset panel layout	Възстанови оформлението на панелите
+	Float panel	Откачи панела
+	Move to group	Премести в група
+	Panels	Панели
+	Resize panels	Преоразмери панелите
+	Resize panel window	Преоразмери прозореца на панела
+	Tools	Инструменти
+	Inspector	Инспектор
+
+# Architectural print controls (follow-up to #599).
+	PDF page: {w} × {h} in	PDF страница: {w} × {h} инча
+	Match page at 100%	Хартия по страницата, мащаб 100%
+	PDF scale: {scale}%	Мащаб на PDF: {scale}%
+	Printer paper and scaling may differ. Check driver settings.	Хартията и мащабът на принтера може да се различават. Проверете настройките на драйвера.
+	Drawing scale changes. Use Actual size for full-scale plans.	Мащабът на чертежа се променя. Използвайте Действителен размер за планове в оригинален мащаб.
+	Reload documents when their files change on disk	Презареждай документите, когато файловете им се променят на диска
+	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	Този файл е променен на диска. Презаредете го, за да видите новата версия; незаписаните ви промени ще бъдат загубени.
+	Reload	Презареди
+	Couldn't reload {name}: {e}	Неуспешно презареждане на {name}: {e}
+	Select page {label}	Избиране на страница {label}
+	Rotate page {label} counterclockwise	Завъртане на страница {label} обратно на часовниковата стрелка
+	Rotate page {label} clockwise	Завъртане на страница {label} по часовниковата стрелка
+	Delete page {label}	Изтриване на страница {label}
+	Mouse wheel scroll speed	Скорост на превъртане с колелцето на мишката
+scroll speed	Slow	Ниска
+scroll speed	Normal	Нормална
+scroll speed	Fast	Висока
+	Enhance camera image	Подобри снимка от камера
+	Drag the corners onto the document's edges, then choose Enhance page.	Плъзнете ъглите до краищата на документа, след това изберете „Подобри страницата“.
+	Enhance page	Подобри страницата
+	Clean-up	Почистване
+	Original	Оригинал
+	Greyscale	Нива на сивото
+	Black and white	Черно-бяло

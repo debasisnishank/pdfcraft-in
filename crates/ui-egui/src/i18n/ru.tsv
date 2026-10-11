@@ -104,12 +104,18 @@
 	Open a PDF ({key})	Открыть PDF ({key})
 	Dark gray theme	Тёмно-серая тема
 	Light theme	Светлая тема
+	Appearance mode	Режим оформления
+	Light	Светлое
+	Dark	Тёмное
+	Active	Активно
+	Dark theme	Тёмная тема
+	Appearance settings…	Настройки оформления…
 	All tools	Все инструменты
 	Read	Чтение
 	Convert	Конвертация
 	E-Sign	Электронная подпись
 	Print ({key})	Печать ({key})
-	Save (M4)	Сохранить (M4)
+	Save ({key})	Сохранить ({key})
 	Document properties ({key})	Свойства документа ({key})
 	Find tools and commands	Найти инструменты и команды
 	Fit to height	По высоте
@@ -779,6 +785,7 @@
 	Rotation	Поворот
 	Appear behind page	Позади страницы
 	Appear on top of page	Поверх страницы
+	Offset from centre	Смещение от центра
 	From colour	Из цвета
 	Page Range Options	Параметры диапазона страниц
 	Preview: page {p} of {n}	Предпросмотр: стр. {p} из {n}
@@ -843,6 +850,10 @@
 	The signature will be invisible.	Подпись будет невидимой.
 	Distinguished name	Уникальное имя
 	Labels	Метки
+	Graphic	Графика
+	Signer's name	Имя подписывающего
+	Fill & Sign signature	Подпись из «Заполнить и подписать»
+	Choose image…	Выбрать изображение…
 	Permitted actions after certifying	Разрешённые действия после сертификации
 	No changes allowed	Изменения не разрешены
 	Annotations, form fill-in, and digital signatures	Аннотации, заполнение форм и цифровые подписи
@@ -1567,6 +1578,8 @@
 	{file} is too large for a stamp (at most {n} MB)	{file} слишком велик для штампа (не более {n} МБ)
 	Sent to {printer}	Отправлено на {printer}
 	Sent to {printer}: {msg}	Отправлено на {printer}: {msg}
+	Looking for printers…	Поиск принтеров…
+	Sending to {printer}…	Отправка на {printer}…
 	Choose a folder for the searchable files	Выберите папку для доступных для поиска файлов
 	Files are combined from top to bottom. Leave Pages empty to take every page.	Файлы объединяются сверху вниз. Оставьте «Страницы» пустыми, чтобы взять все страницы.
 	Unlock…	Разблокировать…
@@ -1584,16 +1597,16 @@
 	Opened, but its security settings don't allow combining. Enter the permissions password.	Открыто, но настройки безопасности не разрешают объединение. Введите пароль разрешений.
 	Unlocked: the combined file won't be password-protected	Разблокировано: объединённый файл не будет защищён паролем
 	Unlocked {n} of {m} files	Разблокировано {n} из {m} файлов
-	Drop PDFs or folders here, or choose them.	Перетащите PDF или папки сюда или выберите их.
+	Drop PDFs, images, text files or folders here, or choose them.	Перетащите PDF, изображения, текстовые файлы или папки сюда или выберите их.
 	Add folder…	Добавить папку…
 	Add folder and subfolders…	Добавить папку и вложенные папки…
 	More ways to add files	Больше способов добавить файлы
-	Every PDF in the folder	Каждый PDF в папке
-	Every PDF in the folder and the folders inside it	Каждый PDF в папке и вложенных папках
+	Every PDF, image and text file in the folder	Каждый PDF, изображение и текстовый файл в папке
+	Every PDF, image and text file in the folder and the folders inside it	Каждый PDF, изображение и текстовый файл в папке и вложенных папках
 	Add folder	Добавить папку
 	Add folder and subfolders	Добавить папку и вложенные папки
-	No PDFs found in {folder}	В {folder} не найдено PDF
-	Added the first {n} PDFs in {folder}	Добавлены первые {n} PDF из {folder}
+	No PDFs, images or text files found in {folder}	В {folder} не найдено PDF, изображений или текстовых файлов
+	Added the first {n} files in {folder}	Добавлены первые {n} файлов из {folder}
 	Click to sort, drag to move the column. Drag its edge to resize it.	Щёлкните для сортировки, перетащите, чтобы переместить столбец. Перетащите край, чтобы изменить размер.
 	Reset columns	Сбросить столбцы
 	Remove {n} files	Удалить {n} файлов
@@ -1611,7 +1624,7 @@
 	{n} files need attention	{n} файлов требуют внимания
 	{name} can't be combined: {why}	{name} нельзя объединить: {why}
 	Check the pages of {name}: {why}	Проверьте страницы {name}: {why}
-	Add the PDFs to combine	Добавить PDF для объединения
+	Add the files to combine	Добавить файлы для объединения
 	File name	Имя файла
 	Warnings	Предупреждения
 	Drag to reorder	Перетащить для изменения порядка
@@ -1624,6 +1637,10 @@
 	Password-protected	Защищён паролем
 	Its security settings don't allow copying pages	Его настройки безопасности не разрешают копировать страницы
 	Can't be read: {e}	Нельзя прочитать: {e}
+	Leave out files that can't be read?	Пропустить файлы, которые не удаётся прочитать?
+	These files can't be read, so they won't be in the combined PDF:	Эти файлы не удаётся прочитать, поэтому их не будет в объединённом PDF:
+	Combine the rest	Объединить остальные
+	and {n} more	и ещё {n}
 	Includes unsaved changes	Включает несохранённые изменения
 	Pages of {name} to combine, e.g. 1-3, 6	Страницы {name} для объединения, например 1-3, 6
 	Remove {name}	Удалить {name}
@@ -1699,6 +1716,7 @@
 	This document isn't password-protected	Этот документ не защищён паролем
 	Only the document's owner can change its security (open it with the permissions password)	Только владелец документа может изменить его безопасность (откройте его с паролем разрешений)
 	The document's security settings don't allow this change	Настройки безопасности документа не разрешают это изменение
+	The document's security settings don't allow copying text and images	Настройки безопасности документа не разрешают копировать текст и изображения
 	Open a document first	Сначала откройте документ
 	Security will be removed when you save	Безопасность будет удалена при сохранении
 	Click text or an image to edit it	Щёлкните текст или изображение, чтобы редактировать
@@ -1999,6 +2017,10 @@
 	Default zoom	Масштаб по умолчанию
 	Used when a PDF doesn't ask for a layout or zoom. Continuous scrolling never snaps between pages.	Используется, когда PDF не запрашивает макет или масштаб. Непрерывная прокрутка никогда не привязывается между страницами.
 	Reopen the files that were open when PdfCraft last closed	Повторно открывать файлы, которые были открыты при последнем закрытии PdfCraft
+	Reload documents when their files change on disk	Перезагружать документы при изменении их файлов на диске
+	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	Этот файл был изменён на диске. Перезагрузите его, чтобы увидеть новую версию; несохранённые изменения будут потеряны.
+	Reload	Перезагрузить
+	Couldn't reload {name}: {e}	Не удалось перезагрузить {name}: {e}
 	Choose a PNG or JPEG image (up to 4 MiB). Transparency is preserved.	Выберите изображение PNG или JPEG (до 4 МиБ). Прозрачность сохраняется.
 	Couldn't import the signature image: {e}	Не удалось импортировать изображение подписи: {e}
 
@@ -2097,3 +2119,35 @@ key	Space	Пробел
 	Collapse all	Свернуть все
 	Remove page	Удалить страницу
 	Remove {n} pages	Удалить страницы: {n}
+
+# Shared panel docking
+	Reset panel layout	Сбросить расположение панелей
+	Float panel	Сделать панель плавающей
+	Move to group	Переместить в группу
+	Panels	Панели
+	Resize panels	Изменить размеры панелей
+	Resize panel window	Изменить размер окна панели
+	Tools	Инструменты
+	Inspector	Инспектор
+
+# Architectural print controls (follow-up to #599).
+	PDF page: {w} × {h} in	Страница PDF: {w} × {h} дюйм.
+	Match page at 100%	Подобрать бумагу, масштаб 100%
+	PDF scale: {scale}%	Масштаб PDF: {scale}%
+	Printer paper and scaling may differ. Check driver settings.	Бумага и масштаб принтера могут отличаться. Проверьте настройки драйвера.
+	Drawing scale changes. Use Actual size for full-scale plans.	Масштаб чертежа изменяется. Для печати в исходном масштабе выберите Фактический размер.
+	Select page {label}	Выбрать страницу {label}
+	Rotate page {label} counterclockwise	Повернуть страницу {label} против часовой стрелки
+	Rotate page {label} clockwise	Повернуть страницу {label} по часовой стрелке
+	Delete page {label}	Удалить страницу {label}
+	Mouse wheel scroll speed	Скорость прокрутки колесом мыши
+scroll speed	Slow	Низкая
+scroll speed	Normal	Обычная
+scroll speed	Fast	Высокая
+	Enhance camera image	Улучшить снимок с камеры
+	Drag the corners onto the document's edges, then choose Enhance page.	Перетащите углы к краям документа, затем выберите «Улучшить страницу».
+	Enhance page	Улучшить страницу
+	Clean-up	Очистка
+	Original	Оригинал
+	Greyscale	Оттенки серого
+	Black and white	Чёрно-белый
