@@ -107,12 +107,18 @@
 	Open a PDF ({key})	Apri un PDF ({key})
 	Dark gray theme	Tema grigio scuro
 	Light theme	Tema chiaro
+	Appearance mode	Modalità aspetto
+	Light	Chiaro
+	Dark	Scuro
+	Active	Attivo
+	Dark theme	Tema scuro
+	Appearance settings…	Impostazioni aspetto…
 	All tools	Tutti gli strumenti
 	Read	Lettura
 	Convert	Converti
 	E-Sign	Firma elettronica
 	Print ({key})	Stampa ({key})
-	Save (M4)	Salva (M4)
+	Save ({key})	Salva ({key})
 	Document properties ({key})	Proprietà documento ({key})
 	Find tools and commands	Trova strumenti e comandi
 	Fit to height	Adatta all'altezza
@@ -781,6 +787,7 @@
 	Rotation	Rotazione
 	Appear behind page	Dietro la pagina
 	Appear on top of page	Sopra la pagina
+	Offset from centre	Scostamento dal centro
 	From colour	Da colore
 	Page Range Options	Opzioni intervallo di pagine
 	Preview: page {p} of {n}	Anteprima: pagina {p} di {n}
@@ -845,6 +852,10 @@
 	The signature will be invisible.	La firma sarà invisibile.
 	Distinguished name	Nome distinto
 	Labels	Etichette
+	Graphic	Grafica
+	Signer's name	Nome del firmatario
+	Fill & Sign signature	Firma di Compila e firma
+	Choose image…	Scegli immagine…
 	Permitted actions after certifying	Azioni consentite dopo la certificazione
 	No changes allowed	Nessuna modifica consentita
 	Annotations, form fill-in, and digital signatures	Annotazioni, compilazione moduli e firme digitali
@@ -1570,6 +1581,8 @@
 	{file} is too large for a stamp (at most {n} MB)	{file} è troppo grande per un timbro (massimo {n} MB)
 	Sent to {printer}	Inviato a {printer}
 	Sent to {printer}: {msg}	Inviato a {printer}: {msg}
+	Looking for printers…	Ricerca delle stampanti…
+	Sending to {printer}…	Invio a {printer}…
 	Choose a folder for the searchable files	Scegli una cartella per i file ricercabili
 	Files are combined from top to bottom. Leave Pages empty to take every page.	I file vengono combinati dall'alto verso il basso. Lascia vuoto Pagine per prendere tutte le pagine.
 	Unlock…	Sblocca…
@@ -1587,16 +1600,16 @@
 	Opened, but its security settings don't allow combining. Enter the permissions password.	Aperto, ma le sue impostazioni di sicurezza non consentono la combinazione. Inserisci la password delle autorizzazioni.
 	Unlocked: the combined file won't be password-protected	Sbloccato: il file combinato non sarà protetto da password
 	Unlocked {n} of {m} files	Sbloccati {n} file su {m}
-	Drop PDFs or folders here, or choose them.	Trascina qui PDF o cartelle, oppure sceglili.
+	Drop PDFs, images, text files or folders here, or choose them.	Trascina qui PDF, immagini, file di testo o cartelle, oppure sceglili.
 	Add folder…	Aggiungi cartella…
 	Add folder and subfolders…	Aggiungi cartella e sottocartelle…
 	More ways to add files	Altri modi per aggiungere file
-	Every PDF in the folder	Tutti i PDF nella cartella
-	Every PDF in the folder and the folders inside it	Tutti i PDF nella cartella e nelle sue sottocartelle
+	Every PDF, image and text file in the folder	Tutti i PDF, le immagini e i file di testo nella cartella
+	Every PDF, image and text file in the folder and the folders inside it	Tutti i PDF, le immagini e i file di testo nella cartella e nelle sue sottocartelle
 	Add folder	Aggiungi cartella
 	Add folder and subfolders	Aggiungi cartella e sottocartelle
-	No PDFs found in {folder}	Nessun PDF trovato in {folder}
-	Added the first {n} PDFs in {folder}	Aggiunti i primi {n} PDF di {folder}
+	No PDFs, images or text files found in {folder}	Nessun PDF, immagine o file di testo trovato in {folder}
+	Added the first {n} files in {folder}	Aggiunti i primi {n} file di {folder}
 	Click to sort, drag to move the column. Drag its edge to resize it.	Fai clic per ordinare, trascina per spostare la colonna. Trascinane il bordo per ridimensionarla.
 	Reset columns	Reimposta colonne
 	Remove {n} files	Rimuovi {n} file
@@ -1614,7 +1627,7 @@
 	{n} files need attention	{n} file richiedono attenzione
 	{name} can't be combined: {why}	Impossibile combinare {name}: {why}
 	Check the pages of {name}: {why}	Controlla le pagine di {name}: {why}
-	Add the PDFs to combine	Aggiungi i PDF da combinare
+	Add the files to combine	Aggiungi i file da combinare
 	File name	Nome file
 	Warnings	Avvisi
 	Drag to reorder	Trascina per riordinare
@@ -1627,6 +1640,10 @@
 	Password-protected	Protetto da password
 	Its security settings don't allow copying pages	Le sue impostazioni di sicurezza non consentono di copiare le pagine
 	Can't be read: {e}	Impossibile leggerlo: {e}
+	Leave out files that can't be read?	Escludere i file che non si possono leggere?
+	These files can't be read, so they won't be in the combined PDF:	Questi file non si possono leggere, quindi non saranno nel PDF combinato:
+	Combine the rest	Combina gli altri
+	and {n} more	e altri {n}
 	Includes unsaved changes	Include modifiche non salvate
 	Pages of {name} to combine, e.g. 1-3, 6	Pagine di {name} da combinare, es. 1-3, 6
 	Remove {name}	Rimuovi {name}
@@ -1703,6 +1720,7 @@
 	This document isn't password-protected	Questo documento non è protetto da password
 	Only the document's owner can change its security (open it with the permissions password)	Solo il proprietario del documento può modificarne la protezione (aprilo con la password delle autorizzazioni)
 	The document's security settings don't allow this change	Le impostazioni di sicurezza del documento non consentono questa modifica
+	The document's security settings don't allow copying text and images	Le impostazioni di sicurezza del documento non consentono di copiare testo e immagini
 	Open a document first	Apri prima un documento
 	Security will be removed when you save	La protezione verrà rimossa al salvataggio
 	Click text or an image to edit it	Fai clic su un testo o un'immagine per modificarlo
@@ -2193,3 +2211,37 @@ key	Space	Spazio
 	Collapse all	Comprimi tutto
 	Remove page	Rimuovi pagina
 	Remove {n} pages	Rimuovi {n} pagine
+
+# Shared panel docking
+	Reset panel layout	Ripristina disposizione pannelli
+	Float panel	Rendi pannello flottante
+	Move to group	Sposta nel gruppo
+	Panels	Pannelli
+	Resize panels	Ridimensiona pannelli
+	Resize panel window	Ridimensiona finestra pannello
+
+# Architectural print controls (follow-up to #599).
+	PDF page: {w} × {h} in	Pagina PDF: {w} × {h} pollici
+	Match page at 100%	Adatta il foglio alla pagina al 100%
+	PDF scale: {scale}%	Scala PDF: {scale}%
+	Printer paper and scaling may differ. Check driver settings.	Carta e scala della stampante possono differire. Controlla le impostazioni del driver.
+	Drawing scale changes. Use Actual size for full-scale plans.	La scala del disegno cambia. Usa Dimensioni effettive per le planimetrie in scala.
+	Reload documents when their files change on disk	Ricarica i documenti quando i loro file cambiano sul disco
+	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	Questo file è cambiato sul disco. Ricaricalo per vedere la nuova versione; le modifiche non salvate andranno perse.
+	Reload	Ricarica
+	Couldn't reload {name}: {e}	Impossibile ricaricare {name}: {e}
+	Select page {label}	Seleziona pagina {label}
+	Rotate page {label} counterclockwise	Ruota pagina {label} in senso antiorario
+	Rotate page {label} clockwise	Ruota pagina {label} in senso orario
+	Delete page {label}	Elimina pagina {label}
+	Mouse wheel scroll speed	Velocità di scorrimento della rotellina del mouse
+scroll speed	Slow	Lenta
+scroll speed	Normal	Normale
+scroll speed	Fast	Veloce
+	Enhance camera image	Migliora foto della fotocamera
+	Drag the corners onto the document's edges, then choose Enhance page.	Trascina gli angoli sui bordi del documento, poi scegli Migliora la pagina.
+	Enhance page	Migliora la pagina
+	Clean-up	Pulizia
+	Original	Originale
+	Greyscale	Scala di grigi
+	Black and white	Bianco e nero

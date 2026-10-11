@@ -477,6 +477,7 @@
 	Rotation	旋转
 	Appear behind page	显示在页面后面
 	Appear on top of page	显示在页面上层
+	Offset from centre	与中心的偏移
 	From colour	使用颜色
 	Page Range Options	页面范围选项
 	Preview: page {p} of {n}	预览：第 {p} 页，共 {n} 页
@@ -541,6 +542,10 @@
 	The signature will be invisible.	签名将不可见。
 	Distinguished name	可分辨名称
 	Labels	标签
+	Graphic	图形
+	Signer's name	签名者姓名
+	Fill & Sign signature	填写与签名中的签名
+	Choose image…	选择图像…
 	Permitted actions after certifying	认证后允许的操作
 	No changes allowed	不允许任何更改
 	Annotations, form fill-in, and digital signatures	注释、填写表单和数字签名
@@ -1096,8 +1101,14 @@
 	Open a PDF ({key})	打开 PDF ({key})
 	Dark gray theme	深灰色主题
 	Light theme	浅色主题
+	Appearance mode	外观模式
+	Light	浅色
+	Dark	深色
+	Active	当前
+	Dark theme	深色主题
+	Appearance settings…	外观设置…
 	Print ({key})	打印 ({key})
-	Save (M4)	保存 (M4)
+	Save ({key})	保存 ({key})
 	Document properties ({key})	文档属性 ({key})
 	Action Wizard…	操作向导…
 	Add Bates numbering…	添加贝茨编号…
@@ -1534,6 +1545,8 @@
 	{file} is too large for a stamp (at most {n} MB)	{file} 对于图章来说太大了（最大 {n} MB）
 	Sent to {printer}	已发送到{printer}
 	Sent to {printer}: {msg}	已发送到{printer}：{msg}
+	Looking for printers…	正在查找打印机…
+	Sending to {printer}…	正在发送到{printer}…
 	Choose a folder for the searchable files	选择可搜索文件的文件夹
 	Files are combined from top to bottom. Leave Pages empty to take every page.	文件按从上到下的顺序合并。页码留空表示取全部页面。
 	Unlock…	解锁…
@@ -1551,16 +1564,16 @@
 	Opened, but its security settings don't allow combining. Enter the permissions password.	已打开，但其安全设置不允许合并。请输入权限密码。
 	Unlocked: the combined file won't be password-protected	已解锁：合并后的文件将不受密码保护
 	Unlocked {n} of {m} files	已解锁 {m} 个文件中的 {n} 个
-	Drop PDFs or folders here, or choose them.	将 PDF 或文件夹拖放到此处，或选择它们。
+	Drop PDFs, images, text files or folders here, or choose them.	将 PDF、图像、文本文件或文件夹拖放到此处，或选择它们。
 	Add folder…	添加文件夹…
 	Add folder and subfolders…	添加文件夹及子文件夹…
 	More ways to add files	更多添加文件的方式
-	Every PDF in the folder	文件夹中的所有 PDF
-	Every PDF in the folder and the folders inside it	文件夹及其子文件夹中的所有 PDF
+	Every PDF, image and text file in the folder	文件夹中的所有 PDF、图像和文本文件
+	Every PDF, image and text file in the folder and the folders inside it	文件夹及其子文件夹中的所有 PDF、图像和文本文件
 	Add folder	添加文件夹
 	Add folder and subfolders	添加文件夹及子文件夹
-	No PDFs found in {folder}	在 {folder} 中未找到 PDF
-	Added the first {n} PDFs in {folder}	已添加 {folder} 中的前 {n} 个 PDF
+	No PDFs, images or text files found in {folder}	在 {folder} 中未找到 PDF、图像或文本文件
+	Added the first {n} files in {folder}	已添加 {folder} 中的前 {n} 个文件
 	Click to sort, drag to move the column. Drag its edge to resize it.	单击以排序，拖动以移动列。拖动列边缘可调整宽度。
 	Reset columns	重置列
 	Remove {n} files	删除 {n} 个文件
@@ -1578,7 +1591,7 @@
 	{n} files need attention	{n} 个文件需要处理
 	{name} can't be combined: {why}	无法合并 {name}：{why}
 	Check the pages of {name}: {why}	请检查 {name} 的页码：{why}
-	Add the PDFs to combine	添加要合并的 PDF
+	Add the files to combine	添加要合并的文件
 	File name	文件名
 	Warnings	警告
 	Drag to reorder	拖动以重新排序
@@ -1591,6 +1604,10 @@
 	Password-protected	受密码保护
 	Its security settings don't allow copying pages	其安全设置不允许复制页面
 	Can't be read: {e}	无法读取：{e}
+	Leave out files that can't be read?	要排除无法读取的文件吗？
+	These files can't be read, so they won't be in the combined PDF:	这些文件无法读取，因此不会包含在合并后的 PDF 中：
+	Combine the rest	合并其余文件
+	and {n} more	以及另外 {n} 个
 	Includes unsaved changes	包含未保存的更改
 	Pages of {name} to combine, e.g. 1-3, 6	要合并的{name}的页面，例如 1-3、6
 	Remove {name}	删除{name}
@@ -1668,6 +1685,7 @@
 	This document isn't password-protected	本文档未受密码保护
 	Only the document's owner can change its security (open it with the permissions password)	只有文档所有者才能更改安全性（请使用权限密码打开）
 	The document's security settings don't allow this change	文档安全设置不允许此更改
+	The document's security settings don't allow copying text and images	文档安全设置不允许复制文本和图像
 	Open a document first	请先打开文档
 	Security will be removed when you save	保存时将删除安全性设置
 	Click text or an image to edit it	单击文本或图像进行编辑
@@ -2033,6 +2051,10 @@
 	Used when opening PDFs. An explicit launch or control mode takes precedence for the session.	用于打开 PDF 时。如果启动参数或控制通道明确指定了模式，则本次会话优先使用该模式。
 	Used when a PDF doesn't ask for a layout or zoom. Continuous scrolling never snaps between pages.	PDF 未指定布局或缩放时使用。连续滚动时页面不会逐页吸附。
 	Reopen the files that were open when PdfCraft last closed	重新打开上次关闭 PdfCraft 时打开的文件
+	Reload documents when their files change on disk	文件在磁盘上更改时重新加载对应的文档
+	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	此文件已在磁盘上更改。请重新加载以查看新版本；未保存的更改将会丢失。
+	Reload	重新加载
+	Couldn't reload {name}: {e}	无法重新加载{name}：{e}
 	Write this email?	是否撰写此邮件？
 	{who} in this document wants to open this address in your browser:	此文档中的{who}请求在浏览器中打开以下地址：
 	{who} in this document wants to open your email app with this address:	此文档中的{who}请求打开邮件应用并使用以下地址：
@@ -2148,3 +2170,35 @@ key	Space	空格
 	Collapse all	全部折叠
 	Remove page	删除页面
 	Remove {n} pages	删除 {n} 页
+
+# Shared panel docking
+	Reset panel layout	重置面板布局
+	Float panel	浮动面板
+	Move to group	移到组中
+	Panels	面板
+	Resize panels	调整面板大小
+	Resize panel window	调整面板窗口大小
+	Tools	工具
+	Inspector	检查器
+
+# Architectural print controls (follow-up to #599).
+	PDF page: {w} × {h} in	PDF 页面：{w} × {h} 英寸
+	Match page at 100%	匹配页面并设为 100%
+	PDF scale: {scale}%	PDF 缩放：{scale}%
+	Printer paper and scaling may differ. Check driver settings.	打印机纸张和缩放可能不同。请检查驱动程序设置。
+	Drawing scale changes. Use Actual size for full-scale plans.	图纸比例发生变化。按原比例打印图纸时请使用实际大小。
+	Select page {label}	选择页面 {label}
+	Rotate page {label} counterclockwise	逆时针旋转页面 {label}
+	Rotate page {label} clockwise	顺时针旋转页面 {label}
+	Delete page {label}	删除页面 {label}
+	Mouse wheel scroll speed	鼠标滚轮滚动速度
+scroll speed	Slow	慢
+scroll speed	Normal	正常
+scroll speed	Fast	快
+	Enhance camera image	增强相机图像
+	Drag the corners onto the document's edges, then choose Enhance page.	将四个角拖到文档边缘，然后选择“增强页面”。
+	Enhance page	增强页面
+	Clean-up	清理
+	Original	原始
+	Greyscale	灰度
+	Black and white	黑白

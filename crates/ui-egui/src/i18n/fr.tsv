@@ -83,12 +83,18 @@
 	Open a PDF ({key})	Ouvrir un PDF ({key})
 	Dark gray theme	Thème gris foncé
 	Light theme	Thème clair
+	Appearance mode	Mode d'apparence
+	Light	Clair
+	Dark	Sombre
+	Active	Actif
+	Dark theme	Thème sombre
+	Appearance settings…	Réglages d'apparence…
 	All tools	Tous les outils
 	Read	Lire
 	Convert	Convertir
 	E-Sign	Signature électronique
 	Print ({key})	Imprimer ({key})
-	Save (M4)	Enregistrer (M4)
+	Save ({key})	Enregistrer ({key})
 	Document properties ({key})	Propriétés du document ({key})
 	Find tools and commands	Rechercher des outils et des commandes
 	Fit to height	Ajuster à la hauteur
@@ -758,6 +764,7 @@
 	Rotation	Rotation
 	Appear behind page	Afficher derrière la page
 	Appear on top of page	Afficher au-dessus de la page
+	Offset from centre	Décalage par rapport au centre
 	From colour	À partir d'une couleur
 	Page Range Options	Options d'intervalle de pages
 	Preview: page {p} of {n}	Aperçu : page {p} sur {n}
@@ -822,6 +829,10 @@
 	The signature will be invisible.	La signature sera invisible.
 	Distinguished name	Nom distinctif
 	Labels	Étiquettes
+	Graphic	Graphique
+	Signer's name	Nom du signataire
+	Fill & Sign signature	Signature de Remplir et signer
+	Choose image…	Choisir une image…
 	Permitted actions after certifying	Actions autorisées après certification
 	No changes allowed	Aucune modification autorisée
 	Annotations, form fill-in, and digital signatures	Annotations, remplissage de formulaire et signatures numériques
@@ -1554,6 +1565,8 @@
 	{file} is too large for a stamp (at most {n} MB)	{file} est trop volumineux pour un tampon ({n} Mo au plus)
 	Sent to {printer}	Envoyé à {printer}
 	Sent to {printer}: {msg}	Envoyé à {printer} : {msg}
+	Looking for printers…	Recherche des imprimantes…
+	Sending to {printer}…	Envoi à {printer}…
 	Choose a folder for the searchable files	Choisissez un dossier pour les fichiers recherchables
 	Files are combined in this order. Leave Pages empty to take every page.	Les fichiers sont combinés dans cet ordre. Laissez Pages vide pour prendre toutes les pages.
 	Pages of {name} to combine, e.g. 1-3, 6	Pages de {name} à combiner, p. ex. 1-3, 6
@@ -1632,6 +1645,7 @@
 	This document isn't password-protected	Ce document n'est pas protégé par mot de passe
 	Only the document's owner can change its security (open it with the permissions password)	Seul le propriétaire du document peut modifier sa protection (ouvrez-le avec le mot de passe d'autorisations)
 	The document's security settings don't allow this change	Les paramètres de protection du document n'autorisent pas cette modification
+	The document's security settings don't allow copying text and images	Les paramètres de protection du document n'autorisent pas la copie de texte et d'images
 	Open a document first	Ouvrez d'abord un document
 	Security will be removed when you save	La protection sera retirée à l'enregistrement
 	Click text or an image to edit it	Cliquez sur un texte ou une image pour le modifier
@@ -1934,6 +1948,10 @@
 	Default zoom	Zoom par défaut
 	Used when a PDF doesn't ask for a layout or zoom. Continuous scrolling never snaps between pages.	Utilisé lorsqu'un PDF ne demande ni présentation ni zoom. Le défilement continu ne saute jamais d'une page à l'autre.
 	Reopen the files that were open when PdfCraft last closed	Rouvrir les fichiers qui étaient ouverts lors de la dernière fermeture de PdfCraft
+	Reload documents when their files change on disk	Recharger les documents lorsque leurs fichiers sont modifiés sur le disque
+	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	Ce fichier a été modifié sur le disque. Rechargez-le pour voir la nouvelle version ; vos modifications non enregistrées seront perdues.
+	Reload	Recharger
+	Couldn't reload {name}: {e}	Impossible de recharger {name} : {e}
 	Show	Afficher
 	Sort	Trier
 	Reverse the order	Inverser l'ordre
@@ -1989,18 +2007,22 @@
 	Add folder and subfolders…	Ajouter un dossier et ses sous-dossiers…
 	Add folder…	Ajouter un dossier…
 	Add open documents	Ajouter des documents ouverts
-	Add the PDFs to combine	Ajoutez les PDF à combiner
+	Add the files to combine	Ajoutez les fichiers à combiner
 	Added more than once	Ajouté plusieurs fois
 	All open documents	Tous les documents ouverts
 	Can't be read: {e}	Illisible : {e}
+	Leave out files that can't be read?	Laisser de côté les fichiers illisibles ?
+	These files can't be read, so they won't be in the combined PDF:	Ces fichiers sont illisibles ; ils ne figureront pas dans le PDF combiné :
+	Combine the rest	Combiner les autres
+	and {n} more	et {n} de plus
 	Check the pages of {name}: {why}	Vérifiez les pages de {name} : {why}
 	Click to sort, drag to move the column. Drag its edge to resize it.	Cliquer pour trier, faire glisser pour déplacer la colonne. Faire glisser son bord pour la redimensionner.
 	Drag to reorder	Faire glisser pour réordonner
-	Drop PDFs or folders here, or choose them.	Déposez ici des PDF ou des dossiers, ou choisissez-les.
+	Drop PDFs, images, text files or folders here, or choose them.	Déposez ici des PDF, des images, des fichiers texte ou des dossiers, ou choisissez-les.
 	Enter the password that opens it	Saisissez le mot de passe qui l'ouvre
 	Enter the permissions password to allow combining	Saisissez le mot de passe des autorisations pour permettre de le combiner
-	Every PDF in the folder	Tous les PDF du dossier
-	Every PDF in the folder and the folders inside it	Tous les PDF du dossier et des dossiers qu'il contient
+	Every PDF, image and text file in the folder	Tous les PDF, images et fichiers texte du dossier
+	Every PDF, image and text file in the folder and the folders inside it	Tous les PDF, images et fichiers texte du dossier et des dossiers qu'il contient
 	File name	Nom du fichier
 	Files are combined from top to bottom. Leave Pages empty to take every page.	Les fichiers sont combinés de haut en bas. Laissez Pages vide pour prendre toutes les pages.
 	Hide password	Masquer le mot de passe
@@ -2083,7 +2105,7 @@
 	A script	Un script
 	About	À propos
 	Add {what}	Ajouter {what}
-	Added the first {n} PDFs in {folder}	Les {n} premiers PDF de {folder} ont été ajoutés
+	Added the first {n} files in {folder}	Les {n} premiers fichiers de {folder} ont été ajoutés
 	Align fields	Aligner les champs
 	Another file dialog is still open. Finish with it first.	Une autre boîte de dialogue de fichier est encore ouverte. Terminez d'abord avec celle-ci.
 	Basic constraints	Contraintes de base
@@ -2099,7 +2121,7 @@
 	Mark pages for redaction	Marquer des pages pour biffure
 	Match field sizes	Uniformiser la taille des champs
 	Models	Modèles
-	No PDFs found in {folder}	Aucun PDF trouvé dans {folder}
+	No PDFs, images or text files found in {folder}	Aucun PDF, image ou fichier texte trouvé dans {folder}
 	Only continue if you trust this document. An address can carry information from the document, such as what you typed into its form.	Ne continuez que si vous faites confiance à ce document. Une adresse peut transmettre des informations du document, par exemple ce que vous avez saisi dans son formulaire.
 	Place saved {what}	Placer {what} (version enregistrée)
 	Print single-sided. Keep the sheets in order, cut at the marks, then stack the piles left to right, top to bottom.	Imprimez en recto seul. Gardez les feuilles dans l'ordre, découpez aux repères, puis empilez les piles de gauche à droite et de haut en bas.
@@ -2184,3 +2206,35 @@ key	Space	Espace
 	Collapse all	Tout réduire
 	Remove page	Retirer la page
 	Remove {n} pages	Retirer {n} pages
+
+# Shared panel docking
+	Reset panel layout	Réinitialiser la disposition des panneaux
+	Float panel	Détacher le panneau
+	Move to group	Déplacer vers un groupe
+	Panels	Panneaux
+	Resize panels	Redimensionner les panneaux
+	Resize panel window	Redimensionner la fenêtre du panneau
+	Tools	Outils
+	Inspector	Inspecteur
+
+# Architectural print controls (follow-up to #599).
+	PDF page: {w} × {h} in	Page PDF : {w} × {h} po
+	Match page at 100%	Adapter le papier à la page à 100 %
+	PDF scale: {scale}%	Échelle PDF : {scale}%
+	Printer paper and scaling may differ. Check driver settings.	Le papier et l’échelle de l’imprimante peuvent différer. Vérifiez les réglages du pilote.
+	Drawing scale changes. Use Actual size for full-scale plans.	L’échelle du dessin change. Utilisez Taille réelle pour les plans à l’échelle.
+	Select page {label}	Sélectionner la page {label}
+	Rotate page {label} counterclockwise	Faire pivoter la page {label} dans le sens antihoraire
+	Rotate page {label} clockwise	Faire pivoter la page {label} dans le sens horaire
+	Delete page {label}	Supprimer la page {label}
+	Mouse wheel scroll speed	Vitesse de défilement de la molette
+scroll speed	Slow	Lente
+scroll speed	Normal	Normale
+scroll speed	Fast	Rapide
+	Enhance camera image	Améliorer la photo d'un document
+	Drag the corners onto the document's edges, then choose Enhance page.	Faites glisser les coins sur les bords du document, puis choisissez Améliorer la page.
+	Enhance page	Améliorer la page
+	Clean-up	Nettoyage
+	Original	Original
+	Greyscale	Niveaux de gris
+	Black and white	Noir et blanc

@@ -104,12 +104,18 @@
 	Open a PDF ({key})	Abrir un PDF ({key})
 	Dark gray theme	Tema gris oscuro
 	Light theme	Tema claro
+	Appearance mode	Modo de apariencia
+	Light	Claro
+	Dark	Oscuro
+	Active	Activo
+	Dark theme	Tema oscuro
+	Appearance settings…	Ajustes de apariencia…
 	All tools	Todas las herramientas
 	Read	Leer
 	Convert	Convertir
 	E-Sign	Firma electrónica
 	Print ({key})	Imprimir ({key})
-	Save (M4)	Guardar (M4)
+	Save ({key})	Guardar ({key})
 	Document properties ({key})	Propiedades del documento ({key})
 	Find tools and commands	Buscar herramientas y comandos
 	Fit to height	Ajustar al alto
@@ -843,6 +849,10 @@
 	The signature will be invisible.	La firma será invisible.
 	Distinguished name	Nombre distintivo
 	Labels	Etiquetas
+	Graphic	Gráfico
+	Signer's name	Nombre del firmante
+	Fill & Sign signature	Firma de Rellenar y firmar
+	Choose image…	Elegir imagen…
 	Permitted actions after certifying	Acciones permitidas después de certificar
 	No changes allowed	No se permite ningún cambio
 	Annotations, form fill-in, and digital signatures	Anotaciones, rellenado de formularios y firmas digitales
@@ -1569,6 +1579,8 @@
 	{file} is too large for a stamp (at most {n} MB)	{file} es demasiado grande para un sello (como máximo {n} MB)
 	Sent to {printer}	Enviado a {printer}
 	Sent to {printer}: {msg}	Enviado a {printer}: {msg}
+	Looking for printers…	Buscando impresoras…
+	Sending to {printer}…	Enviando a {printer}…
 	Choose a folder for the searchable files	Elige una carpeta para los archivos con búsqueda
 	Files are combined from top to bottom. Leave Pages empty to take every page.	Los archivos se combinan de arriba abajo. Deja Páginas vacío para incluir todas las páginas.
 	Unlock…	Desbloquear…
@@ -1586,16 +1598,16 @@
 	Opened, but its security settings don't allow combining. Enter the permissions password.	Se abrió, pero su configuración de seguridad no permite combinarlo. Introduce la contraseña de permisos.
 	Unlocked: the combined file won't be password-protected	Desbloqueado: el archivo combinado no estará protegido con contraseña
 	Unlocked {n} of {m} files	Se desbloquearon {n} de {m} archivos
-	Drop PDFs or folders here, or choose them.	Suelta aquí PDF o carpetas, o elígelos.
+	Drop PDFs, images, text files or folders here, or choose them.	Suelta aquí PDF, imágenes, archivos de texto o carpetas, o elígelos.
 	Add folder…	Añadir carpeta…
 	Add folder and subfolders…	Añadir carpeta y subcarpetas…
 	More ways to add files	Más formas de añadir archivos
-	Every PDF in the folder	Todos los PDF de la carpeta
-	Every PDF in the folder and the folders inside it	Todos los PDF de la carpeta y de las carpetas que contiene
+	Every PDF, image and text file in the folder	Todos los PDF, imágenes y archivos de texto de la carpeta
+	Every PDF, image and text file in the folder and the folders inside it	Todos los PDF, imágenes y archivos de texto de la carpeta y de las carpetas que contiene
 	Add folder	Añadir carpeta
 	Add folder and subfolders	Añadir carpeta y subcarpetas
-	No PDFs found in {folder}	No se encontraron PDF en {folder}
-	Added the first {n} PDFs in {folder}	Se añadieron los primeros {n} PDF de {folder}
+	No PDFs, images or text files found in {folder}	No se encontraron PDF, imágenes ni archivos de texto en {folder}
+	Added the first {n} files in {folder}	Se añadieron los primeros {n} archivos de {folder}
 	Click to sort, drag to move the column. Drag its edge to resize it.	Haz clic para ordenar; arrastra para mover la columna. Arrastra su borde para cambiar el ancho.
 	Reset columns	Restablecer columnas
 	Remove {n} files	Quitar {n} archivos
@@ -1613,7 +1625,7 @@
 	{n} files need attention	{n} archivos necesitan atención
 	{name} can't be combined: {why}	No se puede combinar {name}: {why}
 	Check the pages of {name}: {why}	Revisa las páginas de {name}: {why}
-	Add the PDFs to combine	Añade los PDF que quieres combinar
+	Add the files to combine	Añade los archivos que quieres combinar
 	File name	Nombre de archivo
 	Warnings	Advertencias
 	Drag to reorder	Arrastra para reordenar
@@ -1626,6 +1638,10 @@
 	Password-protected	Protegido con contraseña
 	Its security settings don't allow copying pages	Su configuración de seguridad no permite copiar páginas
 	Can't be read: {e}	No se puede leer: {e}
+	Leave out files that can't be read?	¿Omitir los archivos que no se pueden leer?
+	These files can't be read, so they won't be in the combined PDF:	Estos archivos no se pueden leer, así que no estarán en el PDF combinado:
+	Combine the rest	Combinar el resto
+	and {n} more	y {n} más
 	Includes unsaved changes	Incluye cambios sin guardar
 	Pages of {name} to combine, e.g. 1-3, 6	Páginas de {name} que combinar, p. ej., 1-3, 6
 	Remove {name}	Quitar {name}
@@ -1703,6 +1719,7 @@
 	This document isn't password-protected	Este documento no está protegido con contraseña
 	Only the document's owner can change its security (open it with the permissions password)	Solo el propietario del documento puede cambiar su seguridad (ábrelo con la contraseña de permisos)
 	The document's security settings don't allow this change	La configuración de seguridad del documento no permite este cambio
+	The document's security settings don't allow copying text and images	La configuración de seguridad del documento no permite copiar texto ni imágenes
 	Open a document first	Abre primero un documento
 	Security will be removed when you save	La seguridad se quitará al guardar
 	Click text or an image to edit it	Haz clic en un texto o una imagen para editarlo
@@ -2005,6 +2022,10 @@
 	Default zoom	Zoom predeterminado
 	Used when a PDF doesn't ask for a layout or zoom. Continuous scrolling never snaps between pages.	Se usa cuando un PDF no pide una presentación ni un zoom. El desplazamiento continuo nunca salta de página en página.
 	Reopen the files that were open when PdfCraft last closed	Volver a abrir los archivos que estaban abiertos al cerrar PdfCraft por última vez
+	Reload documents when their files change on disk	Recargar los documentos cuando sus archivos cambien en el disco
+	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	Este archivo ha cambiado en el disco. Recárgalo para ver la nueva versión; se perderán tus cambios sin guardar.
+	Reload	Recargar
+	Couldn't reload {name}: {e}	No se pudo recargar {name}: {e}
 	Created a PDF from {n} files	Se creó un PDF a partir de {n} archivos
 	PDF, images and text	PDF, imágenes y texto
 	Insert a file before page {label}	Insertar un archivo antes de la página {label}
@@ -2100,3 +2121,28 @@ key	Space	Espacio
 	Collapse all	Contraer todo
 	Remove page	Quitar página
 	Remove {n} pages	Quitar {n} páginas
+
+# Shared panel docking
+	Reset panel layout	Restablecer disposición de paneles
+	Float panel	Hacer flotante el panel
+	Move to group	Mover al grupo
+	Panels	Paneles
+	Resize panels	Cambiar tamaño de paneles
+	Resize panel window	Cambiar tamaño de la ventana del panel
+	Tools	Herramientas
+	Inspector	Inspector
+	Select page {label}	Seleccionar la página {label}
+	Rotate page {label} counterclockwise	Girar la página {label} en sentido antihorario
+	Rotate page {label} clockwise	Girar la página {label} en sentido horario
+	Delete page {label}	Eliminar la página {label}
+	Mouse wheel scroll speed	Velocidad de desplazamiento de la rueda del ratón
+scroll speed	Slow	Lenta
+scroll speed	Normal	Normal
+scroll speed	Fast	Rápida
+	Enhance camera image	Mejorar foto de cámara
+	Drag the corners onto the document's edges, then choose Enhance page.	Arrastre las esquinas hasta los bordes del documento y elija Mejorar página.
+	Enhance page	Mejorar página
+	Clean-up	Limpieza
+	Original	Original
+	Greyscale	Escala de grises
+	Black and white	Blanco y negro
