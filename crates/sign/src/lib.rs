@@ -14,6 +14,7 @@ mod ec512;
 #[cfg(target_os = "macos")]
 pub mod keychain;
 pub mod keys;
+pub mod online;
 pub mod pdf;
 pub mod pkcs12;
 pub mod revocation;

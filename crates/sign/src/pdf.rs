@@ -248,7 +248,7 @@ impl TrustStore {
     /// for everything it issues, and most of those CAs issue TLS certificates, so they vouch only
     /// when `sets_vouch` says the leaf is meant for the purpose at hand. The flag returned says a
     /// set would have vouched but for that, so the details can say why it didn't.
-    fn anchor<'a>(&self, chain: impl IntoIterator<Item = &'a Certificate>, sets_vouch: bool) -> (Option<(String, TrustSource)>, bool) {
+    pub(crate) fn anchor<'a>(&self, chain: impl IntoIterator<Item = &'a Certificate>, sets_vouch: bool) -> (Option<(String, TrustSource)>, bool) {
         let mut refused = false;
         for c in chain {
             match self.source_of(c) {
@@ -804,7 +804,7 @@ fn finish_validation(
     }
 }
 
-const REVOCATION_NOT_CHECKED: &str = "Revocation was not checked: the document carries no revocation information for the signer's certificate, and PdfCraft does not go online to fetch it.";
+pub(crate) const REVOCATION_NOT_CHECKED: &str = "Revocation was not checked: the document carries no revocation information for the signer's certificate, and PdfCraft does not go online to fetch it.";
 
 /// What the document's own revocation evidence says about the signer's certificate.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
