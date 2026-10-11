@@ -20,6 +20,10 @@ mod links;
 #[cfg(feature = "mcp")]
 pub mod mcp;
 mod measure;
+mod net;
+#[cfg(test)]
+#[cfg(all(feature = "online-revocation", not(target_arch = "wasm32")))]
+mod online_tests;
 mod printing;
 mod redact;
 mod signing;
@@ -92,6 +96,9 @@ pub struct Automation {
     renderers: HashMap<DocId, (Arc<Vec<u8>>, PageRenderer)>,
     /// Extracted page text per document version (the working bytes it was taken from).
     texts: HashMap<DocId, TextCache>,
+    /// Online revocation checks (`sign_check_revocation`): off (`None`) unless the session was
+    /// started with them allowed ([`Automation::allow_online_revocation`]).
+    online: Option<net::Online>,
 }
 
 impl Default for Automation {
@@ -102,7 +109,20 @@ impl Default for Automation {
 
 impl Automation {
     pub fn new() -> Self {
-        Self { session: Session::new(), root: None, renderers: HashMap::new(), texts: HashMap::new() }
+        Self { session: Session::new(), root: None, renderers: HashMap::new(), texts: HashMap::new(), online: None }
+    }
+
+    /// Allow `sign_check_revocation` to contact the OCSP responders and CRL distribution points
+    /// named in signers' certificates (`pdfcraft-cli --allow-online-revocation`). Off by default:
+    /// without it no tool makes a network request.
+    pub fn allow_online_revocation(mut self) -> Self {
+        self.online = Some(net::Online::default());
+        self
+    }
+
+    /// Whether online revocation checks are allowed in this session.
+    pub fn online_revocation_allowed(&self) -> bool {
+        self.online.is_some()
     }
 
     /// Confine every path the tools read or write to `root` (relative paths resolve inside it).
@@ -627,6 +647,7 @@ impl Automation {
                 json!({ "count": ids.len(), "ids": ids, "unusable": unusable })
             }
             "sign_trust" => self.sign_trust(&a)?,
+            "sign_check_revocation" => self.sign_check_revocation(&a)?,
             "comment_mark" => self.comment_mark(&a)?,
             "comment_lock" => self.comment_lock(&a)?,
             "comments_hide" => self.comments_hide(&a)?,

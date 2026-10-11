@@ -8,7 +8,7 @@ use pdfcraft_engine::sign::{self, Certificate, DigitalId, Modification, Name, Pr
 use pdfcraft_engine::{SignOptions, SignatureInfo, SignatureStatus};
 use serde_json::{Value, json};
 
-use crate::{Args, Automation, Result, ToolError, failed, write_atomic};
+use crate::{Args, Automation, Result, ToolError, failed, net, write_atomic};
 
 /// The name the EU Trusted List file is loaded under (`sign_trust eu_trusted_list`).
 const EU_LIST: &str = "EU Trusted List";
@@ -267,5 +267,68 @@ impl Automation {
             "cca_india": self.session.cca_india(),
             "trust_lists": self.session.trust_lists().iter().map(|l| json!({ "name": l.name, "certificates": l.certs.len() })).collect::<Vec<_>>(),
         }))
+    }
+
+    /// Check revocation online (`sign_check_revocation`): plan only, or contact the hosts the
+    /// certificates name, update the details, and optionally save the verified evidence.
+    pub(crate) fn sign_check_revocation(&mut self, a: &Args) -> Result<Value> {
+        use sign::online::Outcome;
+        let doc_id = self.doc(a)?.id;
+        let field = a.opt_str("field")?.map(str::to_string);
+        let save = a.opt_bool("save_evidence")?.unwrap_or(false);
+        let out = match (save, a.opt_str("out")?) {
+            (true, Some(o)) => Some(self.resolve(o, true)?),
+            (true, None) => return Err(bad("save_evidence needs out: where to save the document with the evidence")),
+            (false, Some(_)) => return Err(bad("out is only used with save_evidence: true")),
+            (false, None) => None,
+        };
+        let urls = self.session.revocation_check_urls(doc_id, field.as_deref()).map_err(|e| bad(e.to_string()))?;
+        let sends = "OCSP: the certificate's issuer name hash, issuer key hash and serial number, with a random nonce; CRL: a plain download request. Every server also sees this computer's IP address. No document content is sent.";
+        if a.opt_bool("plan_only")?.unwrap_or(false) {
+            return Ok(json!({ "allowed": self.online.is_some(), "urls": urls, "hosts": net::hosts(&urls), "sends": sends }));
+        }
+        let Some(online) = self.online.clone() else {
+            return Err(bad(
+                "online revocation checks are off: PdfCraft makes no network requests unless the session is started with them allowed (pdfcraft-cli run/mcp --allow-online-revocation). plan_only: true lists the hosts a check would contact.",
+            ));
+        };
+        let fetcher = net::fetcher(&online).map_err(failed)?;
+        let checks = self.session.check_revocation_online(doc_id, field.as_deref(), &fetcher).map_err(|e| bad(e.to_string()))?;
+        let outcome = |o: &Outcome| match o {
+            Outcome::Good => json!({ "status": "good" }),
+            Outcome::Revoked { at } => json!({ "status": "revoked", "revoked_at": at.to_string() }),
+            Outcome::Unknown(why) => json!({ "status": "unknown", "reason": why }),
+        };
+        let checked: Vec<Value> = checks
+            .iter()
+            .map(|c| {
+                json!({
+                    "field": c.field,
+                    "checked_at": c.checked_at.to_string(),
+                    "outcome": outcome(&c.outcome),
+                    "detail": sign::online::detail(c),
+                    "certificates": c.certificates.iter().map(|x| json!({ "name": x.name, "outcome": outcome(&x.outcome), "source": x.source, "notes": x.notes })).collect::<Vec<_>>(),
+                    "contacted": c.contacted,
+                    "verified_answers": c.evidence.ocsps.len() + c.evidence.crls.len(),
+                })
+            })
+            .collect();
+        let contacted: Vec<String> = checks.iter().flat_map(|c| c.contacted.iter().cloned()).collect();
+        let mut evidence = Value::Null;
+        if let Some(out) = out {
+            let bytes = self.session.revocation_evidence_bytes(doc_id, field.as_deref()).map_err(failed)?;
+            write_atomic(&out, &bytes)?;
+            let path = out.to_string_lossy().into_owned();
+            self.session.mark_saved(doc_id, bytes.clone(), Some(path.clone())).map_err(failed)?;
+            evidence = json!({ "path": path, "bytes": bytes.len() });
+        }
+        let doc = self.doc(a)?;
+        let signatures: Vec<Value> = doc
+            .signatures
+            .iter()
+            .filter(|s| field.as_deref().is_none_or(|f| s.field == f) && s.signed)
+            .map(|s| self.sig_json(a, s))
+            .collect::<Result<_>>()?;
+        Ok(json!({ "checked": checked, "hosts": net::hosts(&contacted), "sends": sends, "evidence": evidence, "signatures": signatures }))
     }
 }

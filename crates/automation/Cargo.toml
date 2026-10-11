@@ -19,9 +19,19 @@ base64 = { version = "0.22", optional = true }
 
 
 [features]
-default = ["mcp"]
+default = ["mcp", "online-revocation"]
 # The MCP server module. Opt-in at run time either way; disable to leave it out of the build.
 mcp = ["dep:base64"]
+# The transport for `sign_check_revocation` (OCSP/CRL over http(s)). Opt-in at run time
+# either way (`Automation::allow_online_revocation`); never built for wasm32.
+online-revocation = ["dep:url", "dep:rustls", "dep:rustls-native-certs"]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# All already in Cargo.lock (url through the engine, rustls with ring and the native roots
+# through the app's update check).
+url = { version = "2.5", optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
 
 [dev-dependencies]
 pdfcraft-cos = { workspace = true }

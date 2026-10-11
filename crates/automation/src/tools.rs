@@ -20,6 +20,9 @@ pub struct ToolDef {
     pub destructive: bool,
     /// The registry command this tool automates, if any.
     pub command: Option<&'static str>,
+    /// Talks to servers outside the machine (MCP `openWorldHint`). Only
+    /// `sign_check_revocation` does, and only when online checks were allowed at startup.
+    pub open_world: bool,
 }
 
 fn doc() -> Value {
@@ -81,10 +84,11 @@ struct T {
     read_only: bool,
     destructive: bool,
     command: Option<&'static str>,
+    open_world: bool,
 }
 
 const fn t(name: &'static str, title: &'static str, description: &'static str) -> T {
-    T { name, title, description, read_only: false, destructive: false, command: None }
+    T { name, title, description, read_only: false, destructive: false, command: None, open_world: false }
 }
 
 impl T {
@@ -94,6 +98,10 @@ impl T {
     }
     const fn destructive(mut self) -> Self {
         self.destructive = true;
+        self
+    }
+    const fn open_world(mut self) -> Self {
+        self.open_world = true;
         self
     }
     const fn cmd(mut self, id: &'static str) -> Self {
@@ -109,6 +117,7 @@ impl T {
             read_only: self.read_only,
             destructive: self.destructive,
             command: self.command,
+            open_world: self.open_world,
         }
     }
 }
@@ -622,6 +631,18 @@ pub fn tools() -> Vec<ToolDef> {
         t("sign_list", "List and validate signatures", "Every signature field with its validation: status (valid, unknown = intact but the signer isn't trusted, invalid, unsigned), signer and certificate, date, reason, location, certification level, page and rect, the revision it covers and changes made after signing (none, allowed, disallowed), with Acrobat-style explanations.")
             .ro()
             .with(schema(json!({ "doc": doc() }), &["doc"])),
+        t("sign_check_revocation", "Check revocation online", "Ask the certificate authorities whether the certificates of a signature (field), or of every signature, have been revoked: OCSP first, then CRLs, from the URLs in the certificates. Off unless the session was started with online checks allowed (pdfcraft-cli --allow-online-revocation); plan_only lists the hosts that would be contacted without contacting anything, so you can ask the user first. What leaves the machine: the certificate's issuer name and key hashes and serial number (OCSP) or a plain download request (CRL), and the user's IP address; never document content. Only answers that verify count; anything else is unknown, never good. The results update the signature details (a revoked certificate makes the signature invalid) and stay in memory; save_evidence also embeds the verified answers in the file's /DSS and saves to out.")
+            .open_world()
+            .with(schema(
+                json!({
+                    "doc": doc(),
+                    "field": { "type": "string", "description": "The signature field; omit for every signed field." },
+                    "plan_only": { "type": "boolean", "description": "Only list the URLs and hosts a check would contact; nothing is contacted." },
+                    "save_evidence": { "type": "boolean", "description": "Embed the verified answers (and the chains) in the document security store (PAdES B-LT) and save to out." },
+                    "out": { "type": "string", "description": "Where to save the document with the evidence (required with save_evidence)." },
+                }),
+                &["doc"],
+            )),
         t("sign_id_create", "Create a digital ID", "Create a self-signed digital ID and save it as a password-protected .p12 file (Acrobat: Configure a new digital ID ▸ Create a new digital ID ▸ Save to file). Default key: 2048-bit RSA, valid 5 years.").with(schema(
             json!({
                 "name": { "type": "string", "minLength": 1 },
