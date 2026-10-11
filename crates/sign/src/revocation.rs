@@ -10,7 +10,12 @@ use crate::{SignError, Time};
 /// A DER size cap: real CRLs and OCSP responses are far smaller.
 const MAX_EVIDENCE: usize = 2 * 1024 * 1024;
 
+/// Certificates read from one OCSP response's `certs` (real responders send one or two).
+const MAX_RESPONDER_CERTS: usize = 8;
+
 const ID_PKIX_OCSP_BASIC: &str = "1.3.6.1.5.5.7.48.1.1";
+/// id-pkix-ocsp-nonce (RFC 6960 §4.4.1, RFC 8954).
+const ID_PKIX_OCSP_NONCE: &str = "1.3.6.1.5.5.7.48.1.2";
 const EKU_OCSP_SIGNING: &str = "1.3.6.1.5.5.7.3.9";
 
 /// What a piece of revocation evidence says about a certificate at a point in time.
@@ -36,8 +41,11 @@ fn strip(b: &[u8]) -> &[u8] {
     }
 }
 
-fn valid_in_window(this: Time, next: Option<Time>, at: Time) -> bool {
-    at >= this && next.is_none_or(|n| at <= n)
+/// Whether `at` falls in [`this`, `next`], allowing `skew` seconds of clock difference at either
+/// end (non-zero only for an answer fetched just now from a responder whose clock runs ahead).
+fn valid_in_window(this: Time, next: Option<Time>, at: Time, skew: i64) -> bool {
+    let at = at.unix();
+    at.saturating_add(skew) >= this.unix() && next.is_none_or(|n| at.saturating_sub(skew) <= n.unix())
 }
 
 /// Verify `signature` over the raw `signed` bytes with `key`, where the signature's algorithm
@@ -104,13 +112,19 @@ impl CertificateList {
     /// Check `cert` against this CRL at `at`. The CRL must be issued by `cert`'s issuer, its
     /// signature must verify with the issuer's key, and `at` must fall inside its window.
     pub fn check(&self, cert: &Certificate, issuer: &Certificate, at: Time) -> RevocationStatus {
+        self.check_skewed(cert, issuer, at, 0)
+    }
+
+    /// [`CertificateList::check`], allowing `skew` seconds of clock difference around the
+    /// CRL's window (used for a CRL fetched just now).
+    pub fn check_skewed(&self, cert: &Certificate, issuer: &Certificate, at: Time, skew: i64) -> RevocationStatus {
         if self.issuer_raw != issuer.subject.raw || issuer.subject.raw != cert.issuer.raw {
             return RevocationStatus::Unknown;
         }
         if !verify_signature(&self.tbs, &self.sig_alg, &self.signature, &issuer.public_key) {
             return RevocationStatus::Unknown;
         }
-        if !valid_in_window(self.this_update, self.next_update, at) {
+        if !valid_in_window(self.this_update, self.next_update, at, skew) {
             return RevocationStatus::Unknown;
         }
         match self.revoked.iter().find(|(serial, _)| strip(serial) == strip(&cert.serial)) {
@@ -171,8 +185,12 @@ pub struct OcspResponse {
     sig_alg: Vec<u8>,
     signature: Vec<u8>,
     responder_id: ResponderId,
+    /// When the responder signed the response.
+    pub produced_at: Time,
     pub responses: Vec<SingleResponse>,
-    responder_cert: Option<Certificate>,
+    responder_certs: Vec<Certificate>,
+    /// The `extnValue` of the response's nonce extension, if it has one (RFC 8954).
+    pub nonce: Option<Vec<u8>>,
 }
 
 impl OcspResponse {
@@ -196,16 +214,23 @@ impl OcspResponse {
         let tbs = it.next().ok_or_else(|| bad("BasicOCSPResponse"))?;
         let alg = it.next().ok_or_else(|| bad("BasicOCSPResponse"))?;
         let signature = it.next().ok_or_else(|| bad("BasicOCSPResponse"))?.expect(tag::BIT_STRING, "signature")?.bits()?.to_vec();
-        let mut responder_cert = None;
+        // certs [0] EXPLICIT SEQUENCE OF Certificate: the delegated responder's certificate,
+        // often with its issuer. A few responders leave out the SEQUENCE OF; both are read.
+        let mut responder_certs = Vec::new();
         for t in it {
             if t.tag == tag::ctx(0) {
-                for c in t.children()? {
-                    if c.tag == tag::SEQUENCE
-                        && let Ok(cert) = Certificate::parse(c.raw)
-                    {
-                        responder_cert.get_or_insert(cert);
-                    }
-                }
+                let Ok(list) = t.inner() else { continue };
+                let items = match Certificate::parse(list.raw) {
+                    Ok(cert) => vec![cert],
+                    Err(_) => list
+                        .children()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .filter_map(|c| Certificate::parse(c.raw).ok())
+                        .take(MAX_RESPONDER_CERTS)
+                        .collect(),
+                };
+                responder_certs.extend(items);
             }
         }
         let fields = tbs.children()?;
@@ -219,7 +244,7 @@ impl OcspResponse {
             t if t == tag::ctx(2) => ResponderId::ByKey(Tlv::parse_all(rid.value)?.expect(tag::OCTET_STRING, "byKey responderID")?.value.to_vec()),
             _ => return Err(bad("responderID")),
         };
-        let _produced_at = f.next().ok_or_else(|| bad("ResponseData"))?.time()?;
+        let produced_at = f.next().ok_or_else(|| bad("ResponseData"))?.time()?;
         let mut responses = Vec::new();
         for single in f.next().ok_or_else(|| bad("ResponseData"))?.children()? {
             let s = single.children()?;
@@ -250,7 +275,26 @@ impl OcspResponse {
             let next_update = s.get(3).filter(|t| t.tag == tag::ctx(0)).map(|t| t.inner().and_then(|g| g.time())).transpose()?;
             responses.push(SingleResponse { cert_id, status, this_update, next_update });
         }
-        Ok(OcspResponse { tbs: tbs.raw.to_vec(), sig_alg: alg.raw.to_vec(), signature, responder_id, responses, responder_cert })
+        // responseExtensions [1] EXPLICIT Extensions: only the nonce is read. One that can't be
+        // read is no nonce (and a caller that sent one then treats the response as stale).
+        let mut nonce = None;
+        if let Some(exts) = f.find(|t| t.tag == tag::ctx(1)) {
+            for ext in exts.inner().and_then(|e| e.children()).unwrap_or_default() {
+                let Ok(parts) = ext.children() else { continue };
+                if parts.first().and_then(|o| o.oid().ok()).as_deref() == Some(ID_PKIX_OCSP_NONCE)
+                    && let Some(value) = parts.iter().skip(1).find(|t| t.tag == tag::OCTET_STRING)
+                {
+                    nonce = Some(value.value.to_vec());
+                }
+            }
+        }
+        Ok(OcspResponse { tbs: tbs.raw.to_vec(), sig_alg: alg.raw.to_vec(), signature, responder_id, produced_at, responses, responder_certs, nonce })
+    }
+
+    /// Whether the response echoes `nonce` (as sent by [`build_ocsp_request`]). Responders that
+    /// encode the nonce without the inner OCTET STRING (RFC 8954 §2.1) are accepted too.
+    pub fn echoes_nonce(&self, nonce: &[u8]) -> bool {
+        self.nonce.as_deref().is_some_and(|n| n == crate::der::octets(nonce).as_slice() || n == nonce)
     }
 
     /// Check `cert` (issued by `issuer`) at `at`. The responder must be the issuer itself, or
@@ -258,6 +302,12 @@ impl OcspResponse {
     /// issuer; the response signature and CertID must match, and `at` must fall inside the
     /// response window.
     pub fn check(&self, cert: &Certificate, issuer: &Certificate, at: Time) -> RevocationStatus {
+        self.check_skewed(cert, issuer, at, 0)
+    }
+
+    /// [`OcspResponse::check`], allowing `skew` seconds of clock difference around the
+    /// response's window (used for a response fetched just now).
+    pub fn check_skewed(&self, cert: &Certificate, issuer: &Certificate, at: Time, skew: i64) -> RevocationStatus {
         // Who signed the response? The issuer identified by responderID, or a delegated,
         // embedded responder identified the same way.
         let responder: Option<&Certificate> = match &self.responder_id {
@@ -265,14 +315,14 @@ impl OcspResponse {
                 if *name == issuer.subject.raw {
                     Some(issuer)
                 } else {
-                    self.responder_cert.as_ref().filter(|c| *name == c.subject.raw)
+                    self.responder_certs.iter().find(|c| *name == c.subject.raw)
                 }
             }
             ResponderId::ByKey(hash) => {
                 if *hash == DigestAlg::Sha1.digest(&[&issuer.public_key.key_bits()]) {
                     Some(issuer)
                 } else {
-                    self.responder_cert.as_ref().filter(|c| *hash == DigestAlg::Sha1.digest(&[&c.public_key.key_bits()]))
+                    self.responder_certs.iter().find(|c| *hash == DigestAlg::Sha1.digest(&[&c.public_key.key_bits()]))
                 }
             }
         };
@@ -283,6 +333,10 @@ impl OcspResponse {
                 return RevocationStatus::Unknown;
             }
             if !responder.extended_key_usage.as_ref().is_some_and(|e| e.iter().any(|o| o == EKU_OCSP_SIGNING)) {
+                return RevocationStatus::Unknown;
+            }
+            // ...and be valid when it signed the response.
+            if !responder.valid_at(self.produced_at) {
                 return RevocationStatus::Unknown;
             }
         }
@@ -296,7 +350,7 @@ impl OcspResponse {
             name_hash == r.cert_id.issuer_name_hash && key_hash == r.cert_id.issuer_key_hash && strip(&r.cert_id.serial) == strip(&cert.serial)
         });
         let Some(single) = single else { return RevocationStatus::Unknown };
-        if !valid_in_window(single.this_update, single.next_update, at) {
+        if !valid_in_window(single.this_update, single.next_update, at, skew) {
             return RevocationStatus::Unknown;
         }
         match single.status {
@@ -305,4 +359,31 @@ impl OcspResponse {
             CertStatus::Unknown => RevocationStatus::Unknown,
         }
     }
+}
+
+// ── OCSP request ────────────────────────────────────────────────────────────────────────────
+
+/// An unsigned OCSP request (RFC 6960 §4.1.1) for `cert`, issued by `issuer`: one `CertID`
+/// with SHA-1 hashes (what every responder supports) and, when given, a nonce extension
+/// (RFC 8954) the response should echo. Built entirely by PdfCraft: nothing in it comes from
+/// the document besides the certificates' own names, keys and serial.
+pub fn build_ocsp_request(cert: &Certificate, issuer: &Certificate, nonce: Option<&[u8]>) -> Vec<u8> {
+    use crate::der;
+    let id = CertId::build(cert, issuer, DigestAlg::Sha1);
+    // SHA-1 with explicit NULL parameters, as OpenSSL and most CAs' own tools send it.
+    let cert_id = der::seq(&[
+        &der::algorithm(DigestAlg::Sha1.oid(), Some(&der::null())),
+        &der::octets(&id.issuer_name_hash),
+        &der::octets(&id.issuer_key_hash),
+        &der::uint(&id.serial),
+    ]);
+    let request_list = der::seq(&[&der::seq(&[&cert_id])]);
+    let tbs = match nonce {
+        Some(n) => {
+            let ext = der::seq(&[&der::oid(ID_PKIX_OCSP_NONCE), &der::octets(&der::octets(n))]);
+            der::seq(&[&request_list, &der::explicit(2, &der::seq(&[&ext]))])
+        }
+        None => der::seq(&[&request_list]),
+    };
+    der::seq(&[&tbs])
 }
