@@ -1726,6 +1726,51 @@ fn signing_saving_trusting_and_commenting_afterwards() {
     assert!(!s.get(id).unwrap().dirty && s.get(id).unwrap().can_undo().map(str::to_owned) == before);
 }
 
+/// A transport that must not be used, counting the attempts.
+struct NoNetwork(std::cell::Cell<usize>);
+
+impl sign::online::RevocationFetcher for NoNetwork {
+    fn fetch(&self, _: &sign::online::FetchRequest<'_>) -> Result<Vec<u8>, String> {
+        self.0.set(self.0.get() + 1);
+        Err("no network in tests".into())
+    }
+}
+
+#[test]
+fn online_revocation_checks_update_the_details_in_memory_only() {
+    let p12 = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../sign/tests/data/ec-p256.p12")).unwrap();
+    let digital_id = sign::pkcs12::open(&p12, "test").unwrap();
+    let mut s = Session::new().with_clock(|| 1_800_000_000);
+    let id = s.open("fixture.pdf", None, Arc::new(fixture(1)), None).unwrap();
+    let net = NoNetwork(std::cell::Cell::new(0));
+    // Nothing signed: nothing to check, no request.
+    assert!(s.check_revocation_online(id, None, &net).unwrap().is_empty());
+    let signed = s.sign(id, &digital_id, SignOptions::default()).unwrap();
+    s.mark_signed(id, signed.clone(), None).unwrap();
+    s.set_trusted_certificates(vec![digital_id.certificate.clone()]);
+    let field = s.get(id).unwrap().signatures[0].field.clone();
+    assert!(matches!(s.check_revocation_online(id, Some("nope"), &net), Err(EditError::Invalid(_))));
+    // A self-signed signer has no issuer to ask: nothing to contact, an "unknown" line.
+    assert!(s.revocation_check_urls(id, None).unwrap().is_empty());
+    let checks = s.check_revocation_online(id, Some(&field), &net).unwrap();
+    assert_eq!(net.0.get(), 0);
+    assert!(matches!(checks[0].outcome, sign::online::Outcome::Unknown(_)));
+    let sig = &s.get(id).unwrap().signatures[0];
+    assert_eq!(sig.status, SignatureStatus::Valid, "unknown doesn't change the verdict");
+    assert!(sig.details.iter().any(|d| d.starts_with("Revocation checked online at ") && d.contains(": unknown (")), "{:?}", sig.details);
+    assert!(!sig.details.iter().any(|d| d.starts_with("Revocation was not checked")));
+    // Kept across revalidation (an edit), and the file is untouched.
+    s.apply(id, rect_comment(0, [80.0, 80.0, 120.0, 120.0])).unwrap();
+    assert!(s.get(id).unwrap().signatures[0].details.iter().any(|d| d.starts_with("Revocation checked online at ")));
+    assert_eq!(s.online_revocation_checks(id).len(), 1);
+    // No verified answer: nothing to save as evidence.
+    assert!(matches!(s.revocation_evidence_bytes(id, None), Err(EditError::Sign(_))));
+    // A trust change drops the results, which were judged under the old trust.
+    s.set_trusted_certificates(Vec::new());
+    assert!(s.online_revocation_checks(id).is_empty());
+    assert!(!s.get(id).unwrap().signatures[0].details.iter().any(|d| d.starts_with("Revocation checked online at ")));
+}
+
 #[test]
 #[ignore = "timing probe"]
 fn probe_edit_latency_on_a_large_signed_document() {

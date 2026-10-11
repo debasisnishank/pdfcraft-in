@@ -243,6 +243,9 @@ pub struct Document {
     pub signatures: Arc<Vec<SignatureInfo>>,
     trust: Arc<TrustStore>,
     sig_cache: Arc<pdfcraft_sign::DigestCache>,
+    /// Online revocation checks the user asked for ([`Session::check_revocation_online`]), kept
+    /// in memory only and folded into `signatures` whenever they are validated again.
+    online_revocation: Vec<pdfcraft_sign::online::OnlineCheck>,
     editor: Option<Editor>,
     config: RenderConfig,
     /// What field scripts printed or asked for (see [`Session::take_js_output`]).
@@ -2146,10 +2149,26 @@ fn xfa_values_from_datasets(doc: &mut pdfcraft_cos::Document) -> Result<Vec<Stri
     Ok(changed)
 }
 
-/// Validate the signature fields of `cos` (written as `bytes`).
-fn signatures_of(cos: &pdfcraft_cos::Document, bytes: &[u8], trust: &TrustStore, cache: &pdfcraft_sign::DigestCache) -> Arc<Vec<SignatureInfo>> {
-    Arc::new(pdfcraft_sign::pdf::list_cached(cos, bytes, trust, cache))
+/// Validate the signature fields of `cos` (written as `bytes`), with the results of any online
+/// revocation checks folded in.
+fn signatures_of(
+    cos: &pdfcraft_cos::Document,
+    bytes: &[u8],
+    trust: &TrustStore,
+    cache: &pdfcraft_sign::DigestCache,
+    online: &[pdfcraft_sign::online::OnlineCheck],
+) -> Arc<Vec<SignatureInfo>> {
+    let mut list = pdfcraft_sign::pdf::list_cached(cos, bytes, trust, cache);
+    for check in online {
+        for info in &mut list {
+            pdfcraft_sign::online::apply(info, check);
+        }
+    }
+    Arc::new(list)
 }
+
+/// Requests one [`Session::check_revocation_online`] call may make, across all its signatures.
+const ONLINE_REVOCATION_MAX_REQUESTS: usize = 16;
 
 impl Session {
     pub fn new() -> Self {
@@ -2405,7 +2424,7 @@ impl Session {
         let added = editor.as_ref().map(|e| pdfcraft_edit::list_added(&e.cos)).unwrap_or_default();
         let links = editor.as_ref().map(|e| pdfcraft_annot::links::list(&e.cos)).unwrap_or_default();
         let sig_cache = Arc::new(pdfcraft_sign::DigestCache::default());
-        let signatures = editor.as_ref().map(|e| signatures_of(&e.cos, &bytes, &self.trust, &sig_cache)).unwrap_or_default();
+        let signatures = editor.as_ref().map(|e| signatures_of(&e.cos, &bytes, &self.trust, &sig_cache, &[])).unwrap_or_default();
         self.next_id += 1;
         let id = DocId(self.next_id);
         self.docs.push(Document {
@@ -2428,6 +2447,7 @@ impl Session {
             signatures,
             trust: self.trust.clone(),
             sig_cache,
+            online_revocation: Vec::new(),
             editor,
             config,
             js_output: Default::default(),
@@ -2623,7 +2643,7 @@ impl Session {
             doc.info.producer = info("Producer");
             doc.info.file_size = bytes.len();
             if !doc.signatures.is_empty() {
-                doc.signatures = signatures_of(&editor.cos, &bytes, &doc.trust, &doc.sig_cache);
+                doc.signatures = signatures_of(&editor.cos, &bytes, &doc.trust, &doc.sig_cache, &doc.online_revocation);
             }
             doc.bytes = bytes;
             return Ok(());
@@ -2653,7 +2673,7 @@ impl Session {
         doc.info.file_size = bytes.len();
         doc.form = form;
         if !doc.signatures.is_empty() {
-            doc.signatures = signatures_of(&editor.cos, &bytes, &doc.trust, &doc.sig_cache);
+            doc.signatures = signatures_of(&editor.cos, &bytes, &doc.trust, &doc.sig_cache, &doc.online_revocation);
         }
         doc.display = display_bytes(Some(editor), &bytes);
         doc.renderer = RenderPool::new(doc.display.clone(), render_threads(), doc.config.clone());
@@ -2691,7 +2711,7 @@ impl Session {
         doc.marks = pdfcraft_edit::marks_present(&editor.cos);
         doc.added = pdfcraft_edit::list_added(&editor.cos);
         doc.links = pdfcraft_annot::links::list(&editor.cos);
-        doc.signatures = signatures_of(&editor.cos, &bytes, &doc.trust, &doc.sig_cache);
+        doc.signatures = signatures_of(&editor.cos, &bytes, &doc.trust, &doc.sig_cache, &doc.online_revocation);
         doc.display = display_bytes(Some(editor), &bytes);
         doc.renderer = RenderPool::new(doc.display.clone(), render_threads(), doc.config.clone());
         doc.bytes = bytes;
@@ -3222,8 +3242,11 @@ impl Session {
         }
         for doc in &mut self.docs {
             doc.trust = self.trust.clone();
+            // Online results were judged against the old trust (a "good" only counts for a
+            // trusted chain); they don't carry over.
+            doc.online_revocation.clear();
             if let Some(e) = doc.editor.as_ref() {
-                doc.signatures = signatures_of(&e.cos, &doc.bytes, &doc.trust, &doc.sig_cache);
+                doc.signatures = signatures_of(&e.cos, &doc.bytes, &doc.trust, &doc.sig_cache, &[]);
             }
         }
     }
@@ -3285,6 +3308,101 @@ impl Session {
         let d = self.get(doc).ok_or(EditError::NoDocument)?;
         let editor = d.editor.as_ref().ok_or_else(|| EditError::ReadOnly(d.read_only_reason.clone().unwrap_or_default()))?;
         Ok(Arc::new(pdfcraft_sign::dss::embed(&editor.cos, evidence)?))
+    }
+
+    /// The signed fields an online revocation check covers: `field`, or every signed field.
+    fn online_targets<'a>(d: &'a Document, field: Option<&str>) -> Result<Vec<&'a SignatureInfo>, EditError> {
+        let signed: Vec<&SignatureInfo> = d.signatures.iter().filter(|s| s.signed && !s.doc_timestamp && s.certificate.is_some()).collect();
+        match field {
+            None => Ok(signed),
+            Some(f) => match signed.into_iter().find(|s| s.field == f) {
+                Some(s) => Ok(vec![s]),
+                None => Err(EditError::Invalid(format!("no signed signature field named {f:?}"))),
+            },
+        }
+    }
+
+    /// The URLs an online revocation check of `field` (every signed field when `None`) may
+    /// contact, in order and capped like the check itself: what to name to the user before
+    /// asking whether to go online. Nothing is contacted.
+    pub fn revocation_check_urls(&self, doc: DocId, field: Option<&str>) -> Result<Vec<String>, EditError> {
+        let d = self.get(doc).ok_or(EditError::NoDocument)?;
+        let mut out: Vec<String> = Vec::new();
+        for s in Self::online_targets(d, field)? {
+            for u in pdfcraft_sign::online::planned_urls(s, &d.trust, &pdfcraft_sign::online::Limits::default()) {
+                if !out.contains(&u) {
+                    out.push(u);
+                }
+            }
+        }
+        out.truncate(ONLINE_REVOCATION_MAX_REQUESTS);
+        Ok(out)
+    }
+
+    /// Check revocation online for `field` (every signed field when `None`) through `fetcher`:
+    /// OCSP first, then CRLs, and only answers that verify count
+    /// ([`pdfcraft_sign::online`]). The engine never opens a socket; `fetcher` is the caller's
+    /// transport. The results stay in memory with the document and update its signature
+    /// details (a verified revocation makes the signature invalid); nothing is written to the
+    /// file ([`Session::revocation_evidence_bytes`] does that as its own step).
+    pub fn check_revocation_online(
+        &mut self,
+        doc: DocId,
+        field: Option<&str>,
+        fetcher: &dyn pdfcraft_sign::online::RevocationFetcher,
+    ) -> Result<Vec<pdfcraft_sign::online::OnlineCheck>, EditError> {
+        let now = pdfcraft_sign::Time::from_unix(
+            self.now().ok_or_else(|| EditError::Sign("the current time is unknown, so revocation can't be checked".into()))?,
+        );
+        let d = self.get(doc).ok_or(EditError::NoDocument)?;
+        let mut budget = ONLINE_REVOCATION_MAX_REQUESTS;
+        let mut checks = Vec::new();
+        for s in Self::online_targets(d, field)? {
+            let limits = pdfcraft_sign::online::Limits {
+                max_requests: budget.min(pdfcraft_sign::online::Limits::default().max_requests),
+                ..Default::default()
+            };
+            let check = pdfcraft_sign::online::check(s, &d.trust, fetcher, now, &limits);
+            budget = budget.saturating_sub(check.contacted.len());
+            checks.push(check);
+        }
+        let doc = self.doc_mut(doc)?;
+        for c in &checks {
+            doc.online_revocation.retain(|o| o.field != c.field || o.signer != c.signer);
+            doc.online_revocation.push(c.clone());
+        }
+        if let Some(e) = doc.editor.as_ref() {
+            doc.signatures = signatures_of(&e.cos, &doc.bytes, &doc.trust, &doc.sig_cache, &doc.online_revocation);
+        }
+        Ok(checks)
+    }
+
+    /// The online revocation checks kept for `doc` (newest per field and signer).
+    pub fn online_revocation_checks(&self, doc: DocId) -> &[pdfcraft_sign::online::OnlineCheck] {
+        self.get(doc).map_or(&[], |d| d.online_revocation.as_slice())
+    }
+
+    /// The document with the verified answers of its online revocation checks (for `field`, or
+    /// all) and the signers' chains embedded in its `/DSS` (PAdES B-LT), as an incremental
+    /// update. Only answers that verified were ever kept. The caller saves the bytes.
+    pub fn revocation_evidence_bytes(&self, doc: DocId, field: Option<&str>) -> Result<Arc<Vec<u8>>, EditError> {
+        let d = self.get(doc).ok_or(EditError::NoDocument)?;
+        let mut evidence = pdfcraft_sign::dss::Evidence::default();
+        for c in d.online_revocation.iter().filter(|c| field.is_none_or(|f| c.field == f)) {
+            for (from, into) in
+                [(&c.evidence.certs, &mut evidence.certs), (&c.evidence.ocsps, &mut evidence.ocsps), (&c.evidence.crls, &mut evidence.crls)]
+            {
+                for blob in from {
+                    if !into.contains(blob) {
+                        into.push(blob.clone());
+                    }
+                }
+            }
+        }
+        if evidence.ocsps.is_empty() && evidence.crls.is_empty() {
+            return Err(EditError::Sign("there is no verified revocation evidence to save: check revocation online first".into()));
+        }
+        self.embed_ltv(doc, &evidence)
     }
 
     /// Record that the signed file `bytes` was saved (to `path`): like [`Session::mark_saved`],
