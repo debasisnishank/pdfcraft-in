@@ -25,3 +25,27 @@ fn non_edit_commands_reject_unknown_options_before_io() {
         assert!(stderr.contains("unknown option") && stderr.contains(unknown), "{args:?}: {stderr}");
     }
 }
+
+/// `sign_check_revocation` goes online only with `--allow-online-revocation`, a switch that takes
+/// no value (the tool name after it is still the tool name).
+#[test]
+fn online_revocation_checks_are_off_unless_allowed() {
+    let dir = std::env::temp_dir().join(format!("pdfcraft-cli-online-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let pdf = format!("{}/../../crates/sign/tests/data/openssl-signed.pdf", env!("CARGO_MANIFEST_DIR"));
+    let script = dir.join("steps.json");
+    let steps = |args: &str| format!(r#"[{{"tool": "doc_open", "args": {{"path": {pdf:?}}}}}, {{"tool": "sign_check_revocation", "args": {args}}}]"#);
+    std::fs::write(&script, steps(r#"{"doc": 1}"#)).unwrap();
+    let out = Command::new(BIN).args(["run", "--script", script.to_str().unwrap()]).output().expect("run cli");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success() && stderr.contains("--allow-online-revocation"), "{stderr}");
+    // Allowed: a self-signed signer has nothing to ask, so nothing is contacted either way.
+    let out = Command::new(BIN).args(["run", "--allow-online-revocation", "--script", script.to_str().unwrap()]).output().expect("run cli");
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(stdout.contains("Revocation checked online at") && stdout.contains("\"contacted\": []"), "{stdout}");
+    // The switch takes no value: the tool name after it is still read.
+    let out = Command::new(BIN).args(["run", "--allow-online-revocation", "doc_list"]).output().expect("run cli");
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    let _ = std::fs::remove_dir_all(&dir);
+}

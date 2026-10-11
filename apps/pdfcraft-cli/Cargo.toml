@@ -30,6 +30,9 @@ rustix = { version = "1", features = ["process"] }
 winresource = "0.1"
 
 [features]
-default = ["mcp"]
+default = ["mcp", "online-revocation"]
 # The opt-in MCP server (`pdfcraft-cli mcp`). Build with --no-default-features to leave it out.
 mcp = ["pdfcraft-automation/mcp"]
+# The transport for `sign_check_revocation`; still off at run time unless
+# --allow-online-revocation is given.
+online-revocation = ["pdfcraft-automation/online-revocation"]

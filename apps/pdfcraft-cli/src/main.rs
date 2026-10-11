@@ -31,7 +31,8 @@ use pdfcraft_render::{PageRenderer, RenderConfig, RenderRequest, RequestKind, in
 macro_rules! mcp_usage {
     () => {
         "\
-pdfcraft-cli mcp    [--root DIR] [--compact]              MCP server on stdin/stdout (opt-in)
+pdfcraft-cli mcp    [--root DIR] [--compact] [--allow-online-revocation]
+                                                           MCP server on stdin/stdout (opt-in)
                                                            --compact lists a core set of tools plus tool_search and tool_call
 "
     };
@@ -56,8 +57,10 @@ pdfcraft-cli extract <in.pdf> --pages 1,3,5 --out out.pdf
 pdfcraft-cli split   <in.pdf> (--every N | --before 3,7) [--out-dir DIR]
 pdfcraft-cli check  <files or dirs…> [--timeout 20] [--dpi 36] [--json out.json]
 pdfcraft-cli tools                                       automation tools and their JSON Schemas
-pdfcraft-cli run    <tool> [key=value …] [--root DIR] [--out image.png]
+pdfcraft-cli run    <tool> [key=value …] [--root DIR] [--out image.png] [--allow-online-revocation]
 pdfcraft-cli run    --script steps.json [--root DIR]      [{\"tool\": \"doc_open\", \"args\": {…}}, …]
+                    --allow-online-revocation lets sign_check_revocation ask the CAs named in
+                    signers' certificates (OCSP/CRL); without it no tool goes online
 ",
     mcp_usage!(),
     "\
@@ -202,13 +205,18 @@ const CHECK_OPTIONS: &[OptionSpec] = &[
 ];
 const RUN_OPTIONS: &[OptionSpec] = &[
     OptionSpec { name: "--root", takes_value: true },
+    OptionSpec { name: "--allow-online-revocation", takes_value: false },
     OptionSpec { name: "--script", takes_value: true },
     OptionSpec { name: "--out", takes_value: true },
 ];
 const UI_OPTIONS: &[OptionSpec] = &[OptionSpec { name: "--control", takes_value: true }, OptionSpec { name: "--out", takes_value: true }];
 
 #[cfg(feature = "mcp")]
-const MCP_OPTIONS: &[OptionSpec] = &[OptionSpec { name: "--root", takes_value: true }, OptionSpec { name: "--compact", takes_value: false }];
+const MCP_OPTIONS: &[OptionSpec] = &[
+    OptionSpec { name: "--root", takes_value: true },
+    OptionSpec { name: "--compact", takes_value: false },
+    OptionSpec { name: "--allow-online-revocation", takes_value: false },
+];
 
 fn positional(args: &[String]) -> Vec<&str> {
     let mut out = Vec::new();
@@ -219,7 +227,8 @@ fn positional(args: &[String]) -> Vec<&str> {
             continue;
         }
         if a.starts_with("--") {
-            skip = true;
+            // Options take a value, except this switch.
+            skip = a != "--allow-online-revocation";
             continue;
         }
         out.push(a.as_str());
@@ -640,7 +649,12 @@ fn run_child(exe: &Path, file: &Path, dpi: &str, timeout: Duration) -> serde_jso
 // ---- automation --------------------------------------------------------------------------------
 
 fn automation(args: &[String]) -> Result<pdfcraft_automation::Automation, String> {
-    let a = pdfcraft_automation::Automation::new();
+    let mut a = pdfcraft_automation::Automation::new();
+    // Off unless asked for: only then may sign_check_revocation contact a certificate's
+    // OCSP responder or CRL distribution point.
+    if args.iter().any(|x| x == "--allow-online-revocation") {
+        a = a.allow_online_revocation();
+    }
     match flag(args, "--root") {
         Some(root) => a.with_root(root).map_err(|e| format!("--root {root}: {e}")),
         None => Ok(a),
@@ -650,7 +664,7 @@ fn automation(args: &[String]) -> Result<pdfcraft_automation::Automation, String
 fn tools() -> Result<(), CliError> {
     let list: Vec<serde_json::Value> = pdfcraft_automation::tools()
         .iter()
-        .map(|t| serde_json::json!({ "name": t.name, "description": t.description, "read_only": t.read_only, "command": t.command, "input_schema": t.input_schema }))
+        .map(|t| serde_json::json!({ "name": t.name, "description": t.description, "read_only": t.read_only, "open_world": t.open_world, "command": t.command, "input_schema": t.input_schema }))
         .collect();
     stdout_line(format_args!("{}", serde_json::to_string_pretty(&list).unwrap_or_default()))?;
     Ok(())
