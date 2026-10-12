@@ -30,6 +30,9 @@
 	Identity	Identita
 	Name on new comments	Jméno autora nových komentářů
 	Enable Acrobat JavaScript	Povolit Acrobat JavaScript
+	Signatures	Podpisy
+	Trust India's certifying authorities (CCA India)	Důvěřovat certifikačním autoritám Indie (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	Pro e-Aadhaar a další podpisy z indické infrastruktury veřejných klíčů. PdfCraft obsahuje kořenové certifikáty CCA India ověřené podle cca.gov.in a důvěřuje jim, jen když je tato volba zapnutá.
 	OK	OK
 	Open…	Otevřít…
 	Open Recent	Otevřít nedávné soubory

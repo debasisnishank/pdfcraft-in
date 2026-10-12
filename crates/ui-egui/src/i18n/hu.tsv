@@ -62,6 +62,8 @@
 	Display theme	Megjelenítési téma
 	Side panels	Oldalsó panelek
 	Enable Acrobat JavaScript	Acrobat JavaScript engedélyezése
+	Trust India's certifying authorities (CCA India)	Az indiai hitelesítésszolgáltatók megbízhatónak tekintése (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	Az e-Aadhaar és más, az indiai nyilvános kulcsú infrastruktúrából származó aláírásokhoz. A PdfCraft tartalmazza a CCA India gyökértanúsítványait, a cca.gov.in alapján ellenőrizve, és csak akkor bízik meg bennük, ha ez be van kapcsolva.
 	OK	OK
 	Join our Discord	Csatlakozás a Discordhoz
 	Close	Bezárás

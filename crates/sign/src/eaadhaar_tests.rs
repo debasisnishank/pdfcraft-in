@@ -239,6 +239,7 @@ fn stand_in(roots: &[&Party]) {
 }
 
 const NOT_CHECKED: &str = "Revocation was not checked";
+const OFF_HINT: &str = "PdfCraft includes the CCA India trust set but leaves it off";
 const SIGNED_AT: &str = "D:20260601120000+05'30'";
 
 #[test]
@@ -269,6 +270,8 @@ fn an_eaadhaar_shaped_signature_is_valid_only_under_the_cca_india_set() {
     assert_eq!(s.status, Status::Unknown, "{:?}", s.details);
     assert_eq!(s.modification, crate::pdf::Modification::None);
     assert!(s.details.iter().any(|d| d.contains("identity is unknown")), "{:?}", s.details);
+    // ... and the details name the switched-off set that would.
+    assert!(s.details.iter().any(|d| d.contains("Synthetic CCA Root") && d.contains(OFF_HINT)), "{:?}", s.details);
 
     // With the set on: valid, the set is named, the signing time is /M, and revocation is said
     // not to have been checked (there is no evidence and PdfCraft stays offline).
@@ -326,6 +329,10 @@ fn a_chain_under_another_root_stays_unknown_with_the_set_on() {
     let s = validate(&sign_like_eaadhaar(lookalike, SIGNED_AT).0, &cca);
     assert_eq!(s.status, Status::Unknown, "{:?}", s.details);
     assert!(!s.details.iter().any(|d| d.contains("CCA India")), "{:?}", s.details);
+    // With the set off, the look-alike doesn't get the hint either: its chain doesn't verify up to the set.
+    let lookalike = hierarchy_under(root("Synthetic CCA Root"));
+    let s = validate(&sign_like_eaadhaar(lookalike, SIGNED_AT).0, &TrustStore::default());
+    assert!(!s.details.iter().any(|d| d.contains(OFF_HINT)), "{:?}", s.details);
 
     // And with the real embedded CCA roots, a synthetic hierarchy is nobody's.
     CCA_INDIA_STAND_IN.with(|r| r.set(None));

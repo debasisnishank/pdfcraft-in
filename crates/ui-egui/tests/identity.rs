@@ -30,6 +30,8 @@ fn the_identity_name_signs_new_comments_and_is_remembered() {
     h.run_steps(4);
     h.get_by_label_contains("Name on new comments");
     // Replace the name in the field.
+    h.get_by_role_and_label(Role::TextInput, "Name on new comments").scroll_to_me();
+    h.run_steps(20);
     h.get_by_role_and_label(Role::TextInput, "Name on new comments").click();
     h.run_steps(1);
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);

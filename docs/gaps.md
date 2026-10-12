@@ -1,6 +1,6 @@
 # Where PdfCraft falls short of Acrobat Pro
 
-> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-10-11 · **Change:** minor (signatures: opt-in online revocation through the automation tool and the CCA India trust set, gap 10 narrowed; earlier: gap 2: hayro patch counts after the native-gradient backport) · **Target:** Adobe Acrobat Pro (Acrobat DC, continuous track 26.002.21931, macOS)
+> **Last reviewed:** 2026-10-10 · **Last updated:** 2026-10-12 · **Change:** minor (signatures: the CCA India trust set has a Preferences switch, gap 10 narrowed; earlier: opt-in online revocation through the automation tool and the CCA India trust set; earlier: gap 2: hayro patch counts after the native-gradient backport) · **Target:** Adobe Acrobat Pro (Acrobat DC, continuous track 26.002.21931, macOS)
 
 Every known shortfall, one entry each, ranked by what it costs users. This is the work list: agents
 choose from the top unless the owner says otherwise, and prefer these over new P2/P3 checklist
@@ -161,7 +161,8 @@ update the numbers.
   signature graphics and saved appearances; compare signed version; signing in the browser.
 - **Evidence:** `sign.pkcs11`, `sign.timestamp-servers`, `sign.field-mdp` and
   `sign.os-trust` planned; `sign.pades-bt`, `sign.ltv`, `sign.ocsp-crl` partial (caller-supplied
-  evidence); `sign.eutl`, `sign.builtin-roots` partial (opt-in files, no UI). Users ask for
+  evidence); `sign.eutl`, `sign.builtin-roots` partial (opt-in files, no UI); the CCA India set (e-Aadhaar) is
+  switched in Preferences ▸ Signatures. Users ask for
   Acrobat-like validation
   ([#824](https://github.com/storytold/pdfcraft/issues/824),
   [#775](https://github.com/storytold/pdfcraft/issues/775),
@@ -287,6 +288,7 @@ update the numbers.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-10-12 | minor | Gap 10: the CCA India trust set (e-Aadhaar) has a Preferences switch, remembered between runs; unknown signatures that chain to it say so |
 | 2026-10-11 | patch | Gap 2: 23 hayro-interpret and 10 hayro patches after axial and radial shadings became native gradients (backport of hayro 0.8) |
 | 2026-10-11 | minor | Closed gap 1 (#774, fixed by #836; numbers kept, its interop suite moved to gap 12); gap 6 lists the fixed #799–#821 batch; gap 3 and 16 updated for #844 (same-page move), #740 (column select) and #759 (1:1 touchpad scrolling) |
 | 2026-10-10 | minor | Gap 10: the EU Trusted Lists are no longer missing but loadable as an opt-in file (`sign.eutl`, `sign.builtin-roots` partial); still missing the OS trust store and any UI for the trust sets |

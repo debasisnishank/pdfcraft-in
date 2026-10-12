@@ -94,6 +94,8 @@
 	Display theme	顯示主題
 	Side panels	側邊面板
 	Enable Acrobat JavaScript	啟用 Acrobat JavaScript
+	Trust India's certifying authorities (CCA India)	信任印度的憑證授權單位 (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	用於 e-Aadhaar 及其他來自印度公開金鑰基礎架構的簽章。PdfCraft 內建經 cca.gov.in 核對的 CCA India 根憑證，僅在此項開啟時信任它們。
 	OK	確定
 	Cancel	取消
 	Close	關閉

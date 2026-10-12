@@ -94,6 +94,9 @@ fn document_scripts_and_preferences() {
     assert_eq!(h.state().session.get(id).unwrap().document_scripts()[0].0, "init");
     h.state_mut().dialog = Some(Dialog::Preferences);
     h.run_steps(2);
+    // Preferences scrolls; bring the switch into view first.
+    h.get_by_label("Enable Acrobat JavaScript").scroll_to_me();
+    h.run_steps(20);
     h.get_by_label("Enable Acrobat JavaScript").click();
     h.run_steps(2);
     assert!(!h.state().session.javascript());

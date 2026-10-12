@@ -233,6 +233,15 @@ pub(crate) fn document_js_body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tok
 /// Preferences: interface language and size, appearance, identity and JavaScript. Returns `true` to close.
 pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens) -> bool {
     ui.label(egui::RichText::new(tl!("Preferences")).font(theme::semibold(18.0)));
+    // The sections scroll, so OK stays on screen however short the window is.
+    let max = (ui.ctx().content_rect().height() - 140.0).max(160.0);
+    egui::ScrollArea::vertical().max_height(max).auto_shrink([false, true]).show(ui, |ui| preferences_sections(ui, app, t));
+    ui.add_space(10.0);
+    buttons(ui, tl!("OK"), &[]).is_some()
+}
+
+/// Everything in Preferences between the title and OK.
+fn preferences_sections(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens) {
     ui.horizontal(|ui| {
         ui.label(tl!("Interface language"));
         let selected = crate::i18n::Lang::from_code(&app.language).map_or(tl!("Auto"), crate::i18n::Lang::name);
@@ -353,6 +362,18 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tok
     ui.add_space(8.0);
     date_format(ui, app, t);
     ui.add_space(8.0);
+    // Signature trust: the embedded sets stay off until switched on here (or by `sign_trust`).
+    ui.label(egui::RichText::new(tl!("Signatures")).font(theme::semibold(13.0)));
+    let mut cca = app.session.cca_india();
+    if ui.checkbox(&mut cca, tl!("Trust India's certifying authorities (CCA India)")).changed() {
+        app.session.set_cca_india(cca);
+    }
+    ui.label(
+        egui::RichText::new(tl!("For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on."))
+            .small()
+            .color(t.text_muted),
+    );
+    ui.add_space(8.0);
     ui.label(egui::RichText::new("JavaScript").font(theme::semibold(13.0)));
     egui::Frame::new().fill(t.hover).corner_radius(egui::CornerRadius::same(6)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -366,8 +387,6 @@ pub(crate) fn preferences_body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tok
                 .color(t.text_muted),
         );
     });
-    ui.add_space(10.0);
-    buttons(ui, tl!("OK"), &[]).is_some()
 }
 
 /// Preferences ▸ Date format: a preset, or any pattern typed in, for Fill & Sign dates, and the

@@ -68,6 +68,8 @@ comment menu	Edit	సవరించు
 	Display theme	ప్రదర్శన థీమ్
 	Side panels	సైడ్ ప్యానెల్‌లు
 	Enable Acrobat JavaScript	Acrobat JavaScriptను ప్రారంభించు
+	Trust India's certifying authorities (CCA India)	భారతదేశ ధృవీకరణ సంస్థలను విశ్వసించు (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	e-Aadhaar మరియు భారతదేశ పబ్లిక్ కీ వ్యవస్థ నుండి వచ్చే ఇతర సంతకాల కోసం. PdfCraftలో cca.gov.inతో సరిచూసిన CCA India రూట్ సర్టిఫికెట్లు ఉన్నాయి, ఇది ఆన్‌లో ఉన్నప్పుడు మాత్రమే వాటిని విశ్వసిస్తుంది.
 	OK	సరే
 	Join our Discord	మా Discordలో చేరండి
 	Close	మూసివేయి

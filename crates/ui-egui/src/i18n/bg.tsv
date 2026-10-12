@@ -129,6 +129,8 @@
 	Display theme	Тема на показване
 	Side panels	Странични панели
 	Enable Acrobat JavaScript	Включи Acrobat JavaScript
+	Trust India's certifying authorities (CCA India)	Доверие към удостоверяващите органи на Индия (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	За e-Aadhaar и други подписи от инфраструктурата с публичен ключ на Индия. PdfCraft съдържа коренните сертификати на CCA India, проверени спрямо cca.gov.in, и им се доверява само докато това е включено.
 	Flatten Fill & Sign when saving	Сплескай „Попълни и подпиши“ при запазване
 	Text, marks and signatures become part of the page. Other comments stay editable.	Текстът, маркировките и подписите стават част от страницата. Другите коментари остават редактируеми.
 	OK	OK

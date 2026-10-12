@@ -19,6 +19,8 @@ fn shows(h: &Harness<'static, PdfCraftApp>, text: &str) -> bool {
 }
 
 fn retype(h: &mut Harness<'static, PdfCraftApp>, text: &str) {
+    h.get_by_role_and_label(Role::TextInput, "Pattern").scroll_to_me();
+    h.run_steps(20);
     h.get_by_role_and_label(Role::TextInput, "Pattern").click();
     h.run_steps(1);
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);
@@ -48,6 +50,8 @@ fn fill_and_sign_dates_follow_the_date_format_preference_and_it_is_remembered() 
     assert_eq!(h.state().session.date_format(), "d \\de mmmm yyyy");
     assert_eq!(h.state().date_format_draft.as_deref(), Some("dd/mm HH"));
     // Typed a key at a time, spaces stay where they are typed (the box isn't trimmed under the cursor).
+    h.get_by_role_and_label(Role::TextInput, "Pattern").scroll_to_me();
+    h.run_steps(20);
     h.get_by_role_and_label(Role::TextInput, "Pattern").click();
     h.run_steps(1);
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);

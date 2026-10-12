@@ -85,6 +85,8 @@
 	Display theme	Tema de visualización
 	Side panels	Paneles laterales
 	Enable Acrobat JavaScript	Activar Acrobat JavaScript
+	Trust India's certifying authorities (CCA India)	Confiar en las autoridades de certificación de la India (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	Para e-Aadhaar y otras firmas de la infraestructura de clave pública de la India. PdfCraft incluye los certificados raíz de CCA India, comprobados con cca.gov.in, y solo confía en ellos mientras esta opción está activada.
 	OK	Aceptar
 	Join our Discord	Únete a nuestro Discord
 	Close	Cerrar

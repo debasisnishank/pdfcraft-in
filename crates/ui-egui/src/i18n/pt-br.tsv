@@ -69,6 +69,8 @@
 	Display theme	Tema de exibição
 	Side panels	Painéis laterais
 	Enable Acrobat JavaScript	Ativar o Acrobat JavaScript
+	Trust India's certifying authorities (CCA India)	Confiar nas autoridades certificadoras da Índia (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	Para o e-Aadhaar e outras assinaturas da infraestrutura de chaves públicas da Índia. O PdfCraft inclui os certificados raiz da CCA India, conferidos com cca.gov.in, e só confia neles enquanto esta opção estiver ativada.
 	OK	OK
 	Auto	Automático
 	Choose a PNG or JPEG image (up to 4 MiB). Transparency is preserved.	Escolha uma imagem PNG ou JPEG (até 4 MiB). A transparência é preservada.

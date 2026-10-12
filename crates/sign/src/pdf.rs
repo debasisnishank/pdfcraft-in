@@ -764,6 +764,19 @@ fn finish_validation(
             "The signer's identity is unknown because it has not been included in your list of trusted certificates and none of its parent certificates are trusted certificates."
                 .into(),
         );
+        // Say when the switched-off CCA India set would vouch for it (e-Aadhaar), so the way to
+        // trust it is one switch rather than finding and importing a root.
+        if !trust.cca_india
+            && let Some(root) = crate::x509::build_chain(&cert, embedded.iter().chain(crate::trust::cca_india_roots()), at)
+                .last()
+                .filter(|c| crate::trust::is_cca_india_root(c))
+        {
+            info.details.push(format!(
+                "Its certificate chains to {}, a root of India's PKI. PdfCraft includes the {} trust set but leaves it off; switch it on to trust e-Aadhaar and other signatures from India's PKI.",
+                root.display_name(),
+                crate::trust::CCA_INDIA
+            ));
+        }
         if !problems && !revoked {
             info.status = Status::Unknown;
         }

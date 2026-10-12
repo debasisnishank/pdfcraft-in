@@ -92,6 +92,8 @@
 	Display theme	سمة العرض
 	Side panels	اللوحات الجانبية
 	Enable Acrobat JavaScript	تفعيل Acrobat JavaScript
+	Trust India's certifying authorities (CCA India)	الوثوق بجهات التصديق في الهند (CCA India)
+	For e-Aadhaar and other signatures from India's PKI. PdfCraft includes the CCA India roots, checked against cca.gov.in, and trusts them only while this is on.	لتوقيعات e-Aadhaar وغيرها من توقيعات البنية التحتية للمفاتيح العامة في الهند. يتضمن PdfCraft جذور CCA India، وقد تم التحقق منها مقابل cca.gov.in، ولا يثق بها إلا عندما يكون هذا الخيار مفعّلًا.
 	OK	موافق
 	Join our Discord	انضم إلى خادمنا على Discord
 	Close	إغلاق
